@@ -323,6 +323,34 @@ a { color: var(--primary); }
 .btn--light { background: var(--primary-light); color: var(--primary); }
 .btn--light:hover { background: var(--purple-200); }
 
+/* ===== Produkt ===== */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.product-card {
+  padding: 28px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-elev); }
+.product-card .icon-box { border-color: var(--primary); color: var(--primary); background: var(--purple-50); }
+.product-card h3 { margin: 0 0 8px; font-size: 1.25rem; }
+.product-card p { margin: 0; color: var(--text-soft); }
+
+@media (max-width: 860px) {
+  .product-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card { transition: none; }
+  .product-card:hover { transform: none; }
+}
+
 /* ===== Warum ===== */
 .facts {
   display: grid;
