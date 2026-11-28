@@ -564,7 +564,7 @@ a { color: var(--primary); }
 }
 
 /* ===== Über uns ===== */
-.hero--small { padding: 72px 0 64px; }
+.hero--brand.hero--small { padding: 80px 0 72px; }
 .hero--small .hero__title { max-width: 18ch; }
 
 .story {
