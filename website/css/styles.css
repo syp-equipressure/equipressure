@@ -237,8 +237,53 @@ a { color: var(--primary); }
   filter: drop-shadow(0 24px 40px rgba(64, 51, 107, 0.25));
 }
 
+/* Startseite: kräftiger Markenhintergrund mit Heatmap-Leuchten, in Hell und Dunkel gleich */
+.hero--brand {
+  position: relative;
+  overflow: hidden;
+  padding: 88px 0 104px;
+  color: #e9e4f8;
+  background:
+    radial-gradient(circle at 80% 42%, rgba(255, 92, 72, 0.45), transparent 18%),
+    radial-gradient(circle at 76% 58%, rgba(255, 196, 64, 0.35), transparent 24%),
+    radial-gradient(circle at 84% 30%, rgba(80, 200, 120, 0.25), transparent 28%),
+    linear-gradient(135deg, #221a3d 0%, #40336b 50%, #6955ae 100%);
+}
+.hero--brand .hero__title { color: #ffffff; }
+.hero--brand .accent { color: #c9bcf5; }
+.hero--brand .eyebrow { color: #c9bcf5; }
+.hero--brand .lead { color: #d8d1ef; }
+.hero--brand .hero__visual img { filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.45)); }
+
+.btn--white { background: #ffffff; color: #40336b; }
+.btn--white:hover { background: #eae6f7; }
+
+.btn--ghost {
+  background: transparent;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+.btn--ghost:hover { background: rgba(255, 255, 255, 0.1); }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.875rem;
+  color: #ffffff;
+}
+
 @media (max-width: 860px) {
   .hero { padding: 48px 0 64px; }
+  .chips { justify-content: center; }
   .hero__inner { grid-template-columns: 1fr; text-align: center; }
   .hero .lead { margin-inline: auto; }
   .hero__actions { justify-content: center; }
