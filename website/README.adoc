@@ -20,10 +20,10 @@ npm start
 |Datei |Inhalt
 
 |`index.html`
-|Startseite: Hero, Warum EquiPressure, Ablauf, Für Reiter:innen und Sattler:innen, Preise, FAQ
+|Startseite: Hero, Produkt, Warum EquiPressure, Ablauf, Zielgruppen, Gemeinsam messen und Leihgerät, Preise, FAQ, Kontakt
 
 |`ueber-uns.html`
-|Geschichte, Team und Partnerin
+|Geschichte und Team
 
 |`impressum.html`
 |Impressum (Anschrift fehlt noch, siehe TODO)
@@ -43,5 +43,6 @@ npm start
 
 == Preise
 
-Kaufen kann man über die Website noch nicht, bei den Preisen steht „Bald erhältlich“.
+Kaufen kann man über die Website noch nicht. Alle Anfrage-Buttons öffnen das E-Mail-Programm
+mit passendem Betreff an equipressure.app@gmail.com.
 Die Preise stehen in `index.html` im Abschnitt `#preise`.
