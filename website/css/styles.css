@@ -486,6 +486,38 @@ a { color: var(--primary); }
   .split--reverse > :first-child { order: 0; }
 }
 
+/* ===== Gemeinsam ===== */
+.together {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+}
+
+.together__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 32px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+}
+.together__card h3 { margin: 0; font-size: 1.375rem; }
+.together__card .checklist { margin-bottom: 28px; }
+.together__card p { margin: 16px 0 28px; color: var(--text-soft); }
+.together__card .btn { margin-top: auto; }
+
+.together__card--accent {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle at 100% 0%, var(--purple-100), transparent 55%),
+    var(--purple-50);
+}
+
+@media (max-width: 860px) {
+  .together { grid-template-columns: 1fr; }
+}
+
 /* ===== Preise ===== */
 .plans {
   display: grid;
