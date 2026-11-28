@@ -532,14 +532,6 @@ a { color: var(--primary); }
 .member h4 { margin: 0 0 2px; font-size: 1rem; color: var(--text-strong); }
 .member p { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--text-soft); }
 
-.member__role {
-  margin: 4px 0 12px !important;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--primary) !important;
-}
 
 .cta { text-align: center; }
 .cta .section-title,
