@@ -641,6 +641,64 @@ a { color: var(--primary); }
   .members { grid-template-columns: 1fr; }
 }
 
+/* ===== Kontakt ===== */
+.contact {
+  color: #e9e4f8;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(255, 92, 72, 0.3), transparent 22%),
+    radial-gradient(circle at 18% 35%, rgba(255, 196, 64, 0.22), transparent 26%),
+    linear-gradient(135deg, #221a3d 0%, #40336b 55%, #6955ae 100%);
+}
+.contact .section-title { color: #ffffff; }
+.contact .accent,
+.contact .eyebrow { color: #c9bcf5; }
+.contact .lead { color: #d8d1ef; }
+
+.contact__options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.contact-option {
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: #d8d1ef;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.contact-option:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-3px); }
+.contact-option:focus-visible { outline: 3px solid #c9bcf5; outline-offset: 2px; }
+.contact-option strong { font-size: 1.125rem; color: #ffffff; }
+
+.contact-option__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #40336b;
+}
+.contact-option__icon svg { width: 22px; height: 22px; }
+
+.contact__mail { margin: 28px 0 0; color: #d8d1ef; }
+.contact__mail a { color: #ffffff; font-weight: 500; }
+
+@media (max-width: 860px) {
+  .contact__options { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-option { transition: none; }
+  .contact-option:hover { transform: none; }
+}
+
 /* ===== FAQ ===== */
 .faq { display: grid; gap: 12px; max-width: 820px; }
 
