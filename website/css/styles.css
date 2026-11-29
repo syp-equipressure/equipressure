@@ -159,11 +159,10 @@ html { scrollbar-color: var(--line-strong) transparent; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 4.5svh, 40px); }
 .hero__note { margin-top: 16px; color: var(--muted); font-size: var(--fs-small); }
 
-/* Das Foto ist gespiegelt, damit das Pferd zum Text schaut.
-   Das Handy steht rechts weit vor dem Foto, damit der Sattel möglichst frei bleibt. */
-.hero__visual { position: relative; padding-right: clamp(56px, 9vw, 140px); padding-bottom: 32px; }
+/* Das Handy steht rechts, damit Sattel und Kopf des Pferdes frei bleiben */
+.hero__visual { position: relative; padding-right: clamp(24px, 5vw, 72px); padding-bottom: 32px; }
 .hero__photo { height: min(600px, calc(var(--screen-h) - 2 * var(--screen-pad) - 32px)); border-radius: var(--radius-lg); overflow: hidden; background: #6d5a46; }
-.hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 55%; transform: scaleX(-1); }
+.hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 55%; }
 .hero__phone { position: absolute; right: 0; bottom: 0; width: clamp(130px, min(15vw, 24svh), 200px); }
 
 .phone { padding: 7px; border-radius: 34px; background: var(--device); box-shadow: var(--shadow-lift); }
