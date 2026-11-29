@@ -3,366 +3,214 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EquiPressure</title>
+  <title>EquiPressure – Sieh, was dein Pferd spürt</title>
+  <meta name="description" content="EquiPressure ist eine Sensor-Satteldecke mit zwei Apps. Sie zeigt beim Reiten, wo der Sattel drückt, für Reiter:innen und Sattler:innen.">
   <link rel="icon" type="image/png" href="assets/img/icon.png">
+  <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/main.js" defer></script>
 </head>
 <body>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="10.5" rx="1.5"/><path d="M2 19h20"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M3.5 7.5c5.5-3 11.5-3 17 0v9c-5.5 3-11.5 3-17 0z"/><path d="M8 9.5v5M12 8.8v6.4M16 9.5v5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 12a8 8 0 0 1-11.5 7.2L3.5 20.5l1.3-5A8 8 0 1 1 20.5 12z"/></symbol>
+  </svg>
+
   <header class="header">
-    <div class="container header__inner">
-      <a href="#top" aria-label="EquiPressure, zum Seitenanfang">
-        <img src="assets/img/logo.png" alt="EquiPressure" class="logo" width="600" height="181">
-      </a>
-
-      <button class="nav-toggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü öffnen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16"/>
-        </svg>
-      </button>
-
+    <div class="wrap header__inner">
+      <a href="index.html" class="brand"><img src="assets/img/logo.png" width="600" height="181" alt="EquiPressure, zur Startseite"></a>
       <nav class="nav" id="nav" aria-label="Hauptnavigation">
-        <ul class="nav__list">
-          <li><a href="#ablauf">So funktioniert's</a></li>
-          <li><a href="#reiter">Für wen</a></li>
-          <li><a href="#preise">Preise</a></li>
-          <li><a href="#faq">Fragen</a></li>
-          <li><a href="ueber-uns.html">Über uns</a></li>
-        </ul>
-        <a class="btn" href="#kontakt">Kontakt</a>
+        <div class="nav__links">
+          <a href="#so-gehts">So geht's</a>
+          <a href="#apps">Die Apps</a>
+          <a href="angebot.html">Angebot</a>
+          <a href="kontakt.html">Kontakt</a>
+        </div>
+        <div class="nav__actions">
+          <a href="https://app.equipressure.com" class="nav__login">Sattler-Login</a>
+          <a href="kontakt.html" class="btn">Demo anfragen</a>
+        </div>
       </nav>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menü öffnen"><span></span><span></span></button>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero hero--brand">
-      <div class="container hero__inner">
-        <div class="hero__text">
-          <p class="eyebrow">Satteldruck-Messung für alle</p>
-          <h1 class="hero__title">Sieh, was dein Pferd <span class="accent">spürt.</span></h1>
-          <p class="lead">
-            EquiPressure macht sichtbar, wie dein Sattel auf dem Pferderücken liegt.
-            Eine Sensor-Satteldecke misst den Druck, die App zeigt ihn dir live:
-            im Stall, beim Reiten, wann immer du willst.
-          </p>
+  <main>
+
+    <section class="screen hero">
+      <div class="wrap hero__grid">
+        <div>
+          <h1>Sieh, was dein Pferd spürt.</h1>
+          <p class="lead">EquiPressure ist eine Satteldecke mit Drucksensoren und zwei Apps. Sie zeigt beim Reiten, wo der Sattel drückt, lange bevor dein Pferd es dir zeigen muss.</p>
           <div class="hero__actions">
-            <a class="btn btn--white btn--lg" href="#kontakt">Anfrage senden</a>
-            <a class="btn btn--ghost btn--lg" href="#ablauf">So funktioniert's</a>
+            <a href="kontakt.html" class="btn btn--lg">Demo anfragen <svg class="icon"><use href="#i-arrow"/></svg></a>
+            <a href="#so-gehts" class="btn btn--lg btn--quiet">So geht's</a>
           </div>
-          <ul class="chips">
-            <li>Für Reiter:innen</li>
-            <li>Für Sattler:innen</li>
-            <li>Für Stallgemeinschaften</li>
-          </ul>
+          <p class="hero__note">Für Reiter:innen, Sattler:innen und Stallgemeinschaften.</p>
         </div>
+
         <div class="hero__visual">
-          <img src="assets/img/screens/reiter-messung.webp" width="560" height="948"
-               alt="Reiter-App mit der Druckverteilung einer Messung als farbige Heatmap">
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="produkt">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Das Produkt</p>
-          <h2 class="section-title">Ein System, <span class="accent">drei Teile</span></h2>
-          <p class="lead">
-            EquiPressure verbindet Hardware und Software zu einer Lösung, die Reiter:innen
-            und Sattler:innen gemeinsam nutzen.
-          </p>
-        </div>
-        <div class="product-grid">
-          <article class="product-card">
-            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c5-2 11-2 16 0v12c-5 2-11 2-16 0z"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/><circle cx="9" cy="14" r=".8" fill="currentColor"/><circle cx="15" cy="14" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg></div>
-            <h3>Sensor-Satteldecke</h3>
-            <p>Eine dünne, flexible Matte voller Drucksensoren. Sie liegt zwischen Sattel und Pferderücken, passt sich jeder Bewegung an und sendet die Messwerte per Bluetooth.</p>
-          </article>
-          <article class="product-card">
-            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
-            <h3>Reiter-App</h3>
-            <p>Zeigt den Druck als farbige Heatmap, speichert jede Messung pro Pferd und verbindet dich mit Sattler:innen in deiner Nähe.</p>
-          </article>
-          <article class="product-card">
-            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg></div>
-            <h3>Sattler-Web-App</h3>
-            <p>Kundenverwaltung, Auswertung in N/cm², PDF-Berichte und Chat mit Kund:innen, alles direkt im Browser.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="warum">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Warum EquiPressure</p>
-          <h2 class="section-title">Ein passender Sattel ist <span class="accent">keine Glückssache</span></h2>
-          <p class="lead">
-            Pferde verändern sich mit Training, Alter und Jahreszeit. Ob der Sattel noch passt,
-            erfährst du bisher meist erst beim nächsten Termin. Mit EquiPressure siehst du es selbst.
-          </p>
-        </div>
-        <dl class="facts">
-          <div class="fact">
-            <dt>der Sättel sind laut Schätzungen nicht optimal angepasst</dt>
-            <dd>bis zu 70 %</dd>
+          <div class="hero__photo">
+            <img src="assets/img/pferd.jpg" width="1280" height="960" alt="Kopf eines Fuchses mit Blesse im Abendlicht">
           </div>
-          <div class="fact">
-            <dt>kosten professionelle Satteldruck-Messsysteme heute</dt>
-            <dd>8.000–10.000 €</dd>
+          <div class="phone hero__phone">
+            <img src="assets/img/app-reiter-messung.png" width="1200" height="2580" alt="Reiter-App: Messung vom 14.10.2026 mit Heatmap, zwei Druckzonen links und rechts der Wirbelsäule">
           </div>
-          <div class="fact">
-            <dt>Reiter:innen kommen in Österreich auf eine Sattlerin oder einen Sattler</dt>
-            <dd>rund 1.450</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="section" id="ablauf">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">So funktioniert's</p>
-          <h2 class="section-title">Vom Stall zum Ergebnis in <span class="accent">vier Schritten</span></h2>
         </div>
-        <ol class="steps">
-          <li class="step">
-            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v1M14 21h3M20 18v3"/></svg></div>
-            <p class="step__num">01</p>
-            <h3>Koppeln</h3>
-            <p>QR-Code am Messgerät scannen. Schon ist die Satteldecke mit der App verbunden.</p>
-          </li>
-          <li class="step">
-            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h7"/><circle cx="17.5" cy="17.5" r="3.5"/><path d="m16 17.5 1 1 2-2"/></svg></div>
-            <p class="step__num">02</p>
-            <h3>Vorbereiten</h3>
-            <p>Pferd, Sattel und Reiter:in auswählen.</p>
-          </li>
-          <li class="step">
-            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l2-5 4 10 2-5h7"/></svg></div>
-            <p class="step__num">03</p>
-            <h3>Messen</h3>
-            <p>In Schritt, Trab und Galopp, auf beiden Händen. Start und Ende bestimmst du selbst.</p>
-          </li>
-          <li class="step">
-            <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
-            <p class="step__num">04</p>
-            <h3>Besprechen</h3>
-            <p>Ergebnis im Chat mit deiner Sattlerin oder deinem Sattler teilen und den Sattel anpassen.</p>
-          </li>
-        </ol>
       </div>
     </section>
 
-    <section class="section section--alt" id="reiter">
-      <div class="container split">
+    <section class="screen section--subtle">
+      <div class="wrap problem">
         <div>
-          <p class="eyebrow">Für Reiter:innen</p>
-          <h2 class="section-title">Erst messen, <span class="accent">dann entscheiden</span></h2>
-          <ul class="checklist">
-            <li>Prüf den Sattel selbst, wenn dein Pferd anders geht, bevor du Tierärzt:in oder Sattler:in rufst</li>
-            <li>Sieh, ob ein Problem nur in einer Gangart oder auf einer Hand auftritt</li>
-            <li>Verfolg, wie sich der Druck über Wochen und Monate verändert</li>
-            <li>Schick die Messung an deine Sattlerin oder deinen Sattler und frag direkt im Chat</li>
+          <h2>Ein Pferd kann nicht sagen, wo der Sattel drückt.</h2>
+          <p class="lead">Gemessen wird bisher nur beim Sattlertermin, mit teuren Profi-Systemen. Wir wollen, dass du selbst nachsehen kannst, so oft du willst.</p>
+        </div>
+        <ul class="facts">
+          <li><strong>Jeder Rücken verändert sich</strong><span>durch Training, Alter und Jahreszeit. Ein Sattel, der vor einem Jahr gepasst hat, kann heute drücken.</span></li>
+          <li><strong>Druck zeigt sich spät</strong><span>Verspannungen, Taktfehler oder Widersetzlichkeit sind oft erst die Folge.</span></li>
+          <li><strong>Messen war Profisache</strong><span>Druckmesssysteme sind teuer und meist nur bei Sattler:innen im Einsatz.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="screen" id="so-gehts">
+      <div class="wrap howto">
+        <figure class="howto__media">
+          <div class="mockmap__axis"><span>links</span><span>vorne · Widerrist</span><span>rechts</span></div>
+          <canvas class="mockmap js-mockmap" width="400" height="400" role="img" aria-label="Beispiel-Heatmap: zwei Druckbahnen links und rechts der Wirbelsäule, vorne rechts ein roter Druckpunkt"></canvas>
+          <div class="mockmap__scale" aria-hidden="true"><span>wenig Druck</span><i></i><span>viel</span></div>
+          <figcaption>Beispieldaten: vorne rechts drückt der Sattel.</figcaption>
+        </figure>
+        <div>
+          <h2>So sieht Druck aus.</h2>
+          <p class="lead">Die Satteldecke misst unter dem Sattel auf einem Raster von 20 × 20 Punkten. Die App zeigt das als Heatmap, für jede Gangart und jede Hand.</p>
+          <ol class="steps">
+            <li><strong>Koppeln</strong><span>QR-Code am Messgerät scannen, fertig.</span></li>
+            <li><strong>Auflegen und reiten</strong><span>Decke unter den Sattel, dann Schritt, Trab und Galopp auf beiden Händen.</span></li>
+            <li><strong>Ansehen und teilen</strong><span>Die Heatmap zeigt Druckspitzen und Symmetrie. Mit einem Tipp geht die Messung an deine Sattlerin oder deinen Sattler.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen section--subtle" id="apps">
+      <div class="wrap app">
+        <div class="app__media app__media--phone">
+          <div class="phone"><img src="assets/img/app-reiter-historie.png" width="1200" height="2580" loading="lazy" alt="Reiter-App: Historie von Apollo mit drei Messungen vom Oktober 2026, jeweils mit Reiterin und Sattel"></div>
+        </div>
+        <div class="app__copy">
+          <h2>Reiter-App: die Passform selbst im Blick.</h2>
+          <p>Die Reiter-App für Android und iOS misst live und speichert jede Messung beim Pferd. So siehst du, wie sich der Rücken über Monate verändert.</p>
+          <ul class="checks">
+            <li><svg class="icon"><use href="#i-check"/></svg>Den Sattel selbst prüfen, wenn dein Pferd anders geht</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Sehen, ob ein Problem nur in einer Gangart oder auf einer Hand auftritt</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Pferde, Sättel und Messungen an einem Ort</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Sattler:innen in der Nähe finden und im Chat fragen</li>
           </ul>
         </div>
-        <div class="phones">
-          <img src="assets/img/screens/reiter-pferde.webp" width="560" height="948" loading="lazy"
-               alt="Reiter-App: Übersicht „Meine Pferde“">
-          <img src="assets/img/screens/reiter-messung.webp" width="560" height="948" loading="lazy"
-               alt="Reiter-App: Heatmap einer Messung">
-          <img src="assets/img/screens/reiter-pferd.webp" width="560" height="948" loading="lazy"
-               alt="Reiter-App: Profil eines Pferdes">
-        </div>
       </div>
     </section>
 
-    <section class="section" id="sattler">
-      <div class="container split split--reverse">
-        <div>
-          <p class="eyebrow">Für Sattler:innen</p>
-          <h2 class="section-title">Weniger Anfahrten, <span class="accent">mehr Klarheit</span></h2>
-          <ul class="checklist">
-            <li>Vorab sehen, ob ein Termin vor Ort wirklich nötig ist</li>
-            <li>Objektive Messwerte in N/cm² statt Anpassung nach Gefühl</li>
-            <li>Alle Kund:innen, Pferde und Messverläufe an einem Ort, mit PDF-Bericht</li>
-            <li>Über den Sattler-Finder in der Reiter-App von neuen Kund:innen gefunden werden</li>
+    <section class="screen">
+      <div class="wrap app app--reverse">
+        <div class="app__media">
+          <div class="browser">
+            <div class="browser__bar"><i></i><i></i><i></i><span>app.equipressure.com</span></div>
+            <img src="assets/img/app-sattler-messung.png" width="1620" height="1170" loading="lazy" alt="Sattler-Web-App: Messung vom 14.10.2026 mit Druckverteilung, Skala in N/cm², Spitzendruck 3,28, Mittel 0,76 und Symmetrie 96 Prozent">
+          </div>
+        </div>
+        <div class="app__copy">
+          <h2>Sattler-Web-App: Beratung mit echten Daten.</h2>
+          <p>In der Sattler-Web-App liegen alle Kund:innen, Pferde und Messungen zusammen, auch die, die zwischen den Terminen entstehen.</p>
+          <ul class="checks">
+            <li><svg class="icon"><use href="#i-check"/></svg>Vorab sehen, ob ein Termin vor Ort nötig ist</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Druck in N/cm² und Symmetrie statt Bauchgefühl</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>PDF-Bericht für die Kundschaft</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>In der Reiter-App von neuen Kund:innen gefunden werden</li>
           </ul>
         </div>
-        <div class="browser">
-          <img src="assets/img/screens/sattler-messung.webp" width="1600" height="1156" loading="lazy"
-               alt="Sattler-Web-App mit Messverlauf und Heatmap einer Messung">
-        </div>
       </div>
     </section>
 
-    <section class="section section--alt" id="gemeinsam">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Gemeinsam messen</p>
-          <h2 class="section-title">Ein Gerät für den <span class="accent">ganzen Stall</span></h2>
-          <p class="lead">
-            EquiPressure müsst ihr nicht allein kaufen. Stallgemeinschaften, Reitvereine oder
-            ein paar Reiter:innen, die sich zusammentun, teilen sich einfach ein Messgerät.
-          </p>
+    <section class="screen section--subtle">
+      <div class="wrap">
+        <div class="section__head section__head--center">
+          <h2>Eine Decke, zwei Apps, ein Gespräch.</h2>
+          <p class="lead">Beide können messen, beide sehen dieselben Daten. Die App ersetzt die Sattlerin nicht, sie bringt euch an einen Tisch.</p>
         </div>
-        <div class="together">
-          <article class="together__card">
-            <h3>Gemeinsam kaufen</h3>
-            <ul class="checklist">
-              <li>Ein Messgerät für alle: Jede Reiterin und jeder Reiter koppelt sich per QR-Code mit demselben Gerät</li>
-              <li>Jedes Pferd behält seine eigene Messhistorie</li>
-              <li>Wächst der Stall, kauft ihr einfach weitere Pferde- und Reiterplätze dazu</li>
-              <li>Für Stallgemeinschaften und Reitvereine wird es günstigere Preise geben</li>
-            </ul>
-            <a class="btn" href="mailto:equipressure.app@gmail.com?subject=Anfrage%3A%20Stallgemeinschaft">Als Stall anfragen</a>
+        <div class="triangle js-triangle">
+          <svg aria-hidden="true"><line/><line/><line class="share"/></svg>
+          <article class="node node--device">
+            <span class="node__icon"><svg class="icon"><use href="#i-pad"/></svg></span>
+            <div><h3>Sensor-Satteldecke</h3><p>misst den Druck unter dem Sattel</p></div>
           </article>
-          <article class="together__card together__card--accent">
-            <h3>Ausborgen statt kaufen</h3>
-            <p>
-              Du willst EquiPressure erst ausprobieren oder brauchst es nur für eine einzelne
-              Messung? Dann borg dir ein Messgerät aus. Schreib uns, wir melden uns mit allen Details.
-            </p>
-            <a class="btn btn--light" href="mailto:equipressure.app@gmail.com?subject=Anfrage%3A%20Leihger%C3%A4t">Leihgerät anfragen</a>
+          <span class="tag tag--left">misst</span>
+          <span class="tag tag--right">misst</span>
+          <article class="node node--rider">
+            <span class="node__icon"><svg class="icon"><use href="#i-phone"/></svg></span>
+            <div><h3>Reiter-App</h3><p>selbst messen, jederzeit im Stall</p></div>
+          </article>
+          <span class="tag tag--share"><svg class="icon"><use href="#i-chat"/></svg>teilen &amp; chatten</span>
+          <article class="node node--saddler">
+            <span class="node__icon"><svg class="icon"><use href="#i-laptop"/></svg></span>
+            <div><h3>Sattler-Web-App</h3><p>beim Termin messen und auswerten</p></div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="preise">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Preise</p>
-          <h2 class="section-title">Zwei Zielgruppen,<br><span class="accent">zwei Preismodelle</span></h2>
+    <section class="screen">
+      <div class="wrap">
+        <div class="section__head">
+          <h2>Zwei Wege zu EquiPressure.</h2>
+          <p class="lead">Für Reiter:innen ist die App im Gerät inklusive. Sattler:innen nutzen die Web-App für ihre Kundschaft.</p>
         </div>
-        <div class="plans">
-          <article class="plan">
-            <p class="eyebrow">Reiter:innen</p>
-            <h3 class="plan__title">Messgerät mit Reiter-App</h3>
-            <p class="plan__price"><span class="plan__amount">Preis auf Anfrage</span></p>
-            <p class="plan__note">einmalig, App inklusive</p>
-            <ul class="checklist">
-              <li>Sensor-Satteldecke</li>
-              <li>Reiter-App für Android und iOS im Gerätepreis inkludiert</li>
-              <li>Messungen in Schritt, Trab und Galopp, auf beiden Händen</li>
-              <li>Messungen mit deiner Sattlerin oder deinem Sattler teilen</li>
-            </ul>
-            <p class="plan__extras">
-              <strong>Zukaufbar:</strong> zusätzliche Messungen, Pferde- und Reiterplätze, z. B. für Reitbeteiligungen
-            </p>
-            <a class="btn btn--light btn--block" href="mailto:equipressure.app@gmail.com?subject=Anfrage%3A%20Messger%C3%A4t%20f%C3%BCr%20Reiter%3Ainnen">Anfrage senden</a>
+        <div class="prices">
+          <article class="price">
+            <h3>Für Reiter:innen: Satteldecke mit Reiter-App</h3>
+            <div class="price__amount"><strong>App inklusive</strong><span>im Gerätepreis enthalten</span></div>
+            <a href="angebot.html" class="text-link">Was alles dabei ist <svg class="icon"><use href="#i-arrow"/></svg></a>
           </article>
-          <article class="plan plan--highlight">
-            <p class="eyebrow">Sattler:innen</p>
-            <h3 class="plan__title">Messgerät mit Sattler-Web-App</h3>
-            <p class="plan__price"><span class="plan__amount">20 €</span> / Monat</p>
-            <p class="plan__note">für die kommerzielle Nutzung, zzgl. Messgerät (Preis auf Anfrage)</p>
-            <ul class="checklist">
-              <li>Sensor-Satteldecke für Messungen beim Termin</li>
-              <li>Web-App mit Kundenverwaltung</li>
-              <li>Druck in N/cm², Symmetrie und PDF-Bericht</li>
-              <li>Chat mit Kund:innen</li>
-              <li>In der Reiter-App von neuen Kund:innen gefunden werden</li>
-            </ul>
-            <a class="btn btn--block" href="mailto:equipressure.app@gmail.com?subject=Anfrage%3A%20Messger%C3%A4t%20f%C3%BCr%20Sattler%3Ainnen">Anfrage senden</a>
+          <article class="price">
+            <h3>Für Sattler:innen: Satteldecke mit Sattler-Web-App</h3>
+            <div class="price__amount"><strong class="num">20 €</strong><span>im Monat für die kommerzielle Nutzung, nach dem Gerätekauf</span></div>
+            <a href="angebot.html" class="text-link">Was alles dabei ist <svg class="icon"><use href="#i-arrow"/></svg></a>
           </article>
         </div>
+        <p class="prices__note">Ihr seid ein Stall oder wollt erst testen? <a href="angebot.html#gemeinsam">Gemeinsam kaufen oder ausborgen</a></p>
       </div>
     </section>
 
-    <section class="section section--alt" id="faq">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Fragen &amp; Antworten</p>
-          <h2 class="section-title">Gut zu <span class="accent">wissen</span></h2>
-        </div>
-        <div class="faq">
-          <details class="faq__item">
-            <summary>Was misst EquiPressure genau?</summary>
-            <p>Die Sensor-Satteldecke misst den Druck zwischen Sattel und Pferderücken. Die App zeigt ihn als farbige Heatmap und berechnet Spitzendruck, mittleren Druck und die Symmetrie zwischen linker und rechter Seite, getrennt nach Gangart und Hand.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Ersetzt EquiPressure meine Sattlerin oder meinen Sattler?</summary>
-            <p>Nein. EquiPressure zeigt dir, ob und wo der Sattel drückt. Anpassen muss ihn weiterhin ein Profi. Mit deinen Messungen weiß sie oder er aber schon vorher, worauf es ankommt.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Ab welchem Druck wird es für mein Pferd kritisch?</summary>
-            <p>Als Richtwert aus der Praxis gelten Druckspitzen ab etwa 5 bis 6 N/cm² als belastend. Wie viel Druck entsteht, hängt aber auch vom Gewicht der Reiterin oder des Reiters ab. Im Zweifel besprich die Messung mit deiner Sattlerin oder deinem Sattler.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Ab wann kann ich EquiPressure kaufen?</summary>
-            <p>EquiPressure ist gerade in Entwicklung. Schick uns schon jetzt eine Anfrage, dann melden wir uns bei dir, sobald es losgeht.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Brauche ich als Reiter:in ein Abo?</summary>
-            <p>Nein. Die Reiter-App ist im Gerätepreis inkludiert. Wenn du mehr brauchst, kannst du zusätzliche Messungen sowie Pferde- und Reiterplätze dazukaufen.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Wofür zahlen Sattler:innen 20 € im Monat?</summary>
-            <p>Für die kommerzielle Nutzung der Sattler-Web-App bei Kund:innen: Kundenverwaltung, Auswertung in N/cm², PDF-Berichte und der Chat mit Kund:innen.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Können wir uns als Stallgemeinschaft ein Gerät teilen?</summary>
-            <p>Ja, genau dafür ist EquiPressure gemacht. Ihr kauft ein Messgerät gemeinsam, alle koppeln sich per QR-Code damit, und jedes Pferd behält seine eigene Messhistorie. Auch Reitbeteiligungen kannst du so mitmessen lassen. Für Stallgemeinschaften und Reitvereine wird es außerdem günstigere Preise geben.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Kann ich ein Messgerät ausborgen?</summary>
-            <p>Ja. Wenn du EquiPressure erst ausprobieren willst oder nur eine einzelne Messung brauchst, kannst du ein Leihgerät anfragen. Schreib uns, wir melden uns mit allen Details.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Welche Geräte brauche ich?</summary>
-            <p>Die Reiter-App gibt es für Android und iOS. Die Sattler-Web-App läuft im Browser, am Laptop genauso wie am Tablet.</p>
-          </details>
-          <details class="faq__item">
-            <summary>Wer sieht meine Messungen?</summary>
-            <p>Deine Messungen gehören zu deinem Konto. Mit einer Sattlerin oder einem Sattler teilst du sie nur, wenn du das selbst auswählst.</p>
-          </details>
-        </div>
+    <section class="wrap closing">
+      <div>
+        <h2>Sieh es dir in einer Demo an.</h2>
+        <p class="lead">Wir zeigen dir die Satteldecke und beide Apps und beantworten deine Fragen.</p>
       </div>
+      <a href="kontakt.html" class="btn btn--lg">Demo anfragen <svg class="icon"><use href="#i-arrow"/></svg></a>
     </section>
-    <section class="section contact" id="kontakt">
-      <div class="container">
-        <div class="section-head contact__head">
-          <p class="eyebrow">Kontakt</p>
-          <h2 class="section-title">Steig in den Sattel und werde Teil von <span class="accent">EquiPressure</span></h2>
-          <p class="lead">Wähle, worum es geht. Dein E-Mail-Programm öffnet sich mit dem passenden Betreff.</p>
-        </div>
-        <div class="contact__options">
-          <a class="contact-option" href="mailto:equipressure.app@gmail.com?subject=Anfrage%3A%20Kauf">
-            <span class="contact-option__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>
-            <strong>Kaufanfrage</strong>
-            <span>Du willst EquiPressure für dich, deinen Stall oder deine Sattlerei.</span>
-          </a>
-          <a class="contact-option" href="mailto:equipressure.app@gmail.com?subject=Anfrage%3A%20Leihger%C3%A4t">
-            <span class="contact-option__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 8l4 4-4 4"/><path d="M20 5v14"/></svg></span>
-            <strong>Leihgerät</strong>
-            <span>Du willst erst testen oder brauchst nur eine Messung.</span>
-          </a>
-          <a class="contact-option" href="mailto:equipressure.app@gmail.com?subject=Frage%20zu%20EquiPressure">
-            <span class="contact-option__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
-            <strong>Frage oder Feedback</strong>
-            <span>Du hast eine Idee, eine Frage oder willst einfach Hallo sagen.</span>
-          </a>
-        </div>
-        <p class="contact__mail">Oder direkt an <a href="mailto:equipressure.app@gmail.com">equipressure.app@gmail.com</a></p>
-      </div>
-    </section>
+
   </main>
 
   <footer class="footer">
-    <div class="container footer__inner">
-      <div>
-        <img src="assets/img/logo.png" alt="EquiPressure" class="logo" width="600" height="181" loading="lazy">
-        <p class="footer__slogan">Sieh, was dein Pferd <span class="accent">spürt.</span></p>
+    <div class="wrap footer__inner">
+      <div class="footer__brand">
+        <img src="assets/img/logo.png" width="600" height="181" alt="EquiPressure" loading="lazy">
+        <p>Sieh, was dein Pferd spürt.</p>
       </div>
-      <ul class="footer__links">
-        <li><a href="impressum.html">Impressum</a></li>
-      </ul>
+      <nav class="footer__links" aria-label="Fußbereich">
+        <a href="angebot.html">Angebot</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a href="https://app.equipressure.com">Sattler-Login</a>
+        <a href="impressum.html">Impressum</a>
+      </nav>
     </div>
-    <div class="container footer__bottom">
-      <p>© <span id="year">2026</span> EquiPressure · Ein Schulprojekt</p>
-    </div>
+    <div class="wrap footer__bottom">© 2026 EquiPressure · Ein Schulprojekt · Pferdefoto: Pixabay</div>
   </footer>
 
 </body>
