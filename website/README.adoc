@@ -55,3 +55,9 @@ und 390×844. Auf dem Handy werden zweispaltige Inhalte (Preise, Stall/Leihgerä
 Kaufen kann man über die Website noch nicht. Alle Anfrage-Buttons öffnen das E-Mail-Programm
 mit passendem Betreff an equipressure.app@gmail.com.
 Die Preise stehen in `angebot.html`, die Kurzfassung in `index.html`.
+
+== Neue Version ausliefern
+
+Cloudflare speichert CSS, JS und Bilder zwischen. Nach jeder Änderung an `css/styles.css` oder
+`js/main.js` die Versionsnummer in allen HTML-Dateien erhöhen (`styles.css?v=2` → `?v=3`),
+sonst sehen Besucher:innen noch die alte Datei. Ein neues Bild bekommt einen neuen Dateinamen.
