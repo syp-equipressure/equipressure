@@ -42,42 +42,47 @@ class DateRangeFilterChip extends StatelessWidget {
         ? label
         : '${_format.format(range.start)} – ${_format.format(range.end)}';
 
-    return GestureDetector(
-      onTap: () => _pickRange(context),
-      child: Container(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: isSelected ? 8 : 12,
-          top: 8,
-          bottom: 8,
+    // gleiches Aussehen wie die anderen Filter (FilterSelectChip): gewählt hell violett
+    final foreground = isSelected ? AppColors.purple700 : AppColors.text;
+    return Material(
+      color: isSelected ? AppColors.purple50 : AppColors.surface,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: isSelected ? AppColors.purple300 : AppColors.border,
         ),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.borderSoft : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.textMuted : AppColors.border,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _pickRange(context),
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 14,
+            right: isSelected ? 6 : 10,
+            top: 8,
+            bottom: 8,
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              text,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.text,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                text,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: foreground,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            if (isSelected)
-              GestureDetector(
-                onTap: () => onSelected(null),
-                child: Icon(Icons.close, size: 18, color: AppColors.text),
-              )
-            else
-              Icon(Icons.date_range, size: 18, color: AppColors.text),
-          ],
+              const SizedBox(width: 4),
+              if (isSelected)
+                InkResponse(
+                  radius: 16,
+                  onTap: () => onSelected(null),
+                  child: Icon(Icons.close, size: 18, color: foreground),
+                )
+              else
+                Icon(Icons.date_range, size: 18, color: foreground),
+            ],
+          ),
         ),
       ),
     );
