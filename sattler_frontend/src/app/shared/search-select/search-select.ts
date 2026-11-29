@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, computed, effect, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, input, output, signal, viewChild } from '@angular/core';
 
 /** Ein Eintrag in der Auswahl, [detail] steht klein darunter (z. B. E-Mail oder Rasse) und wird mit durchsucht. */
 export interface SearchSelectOption {
@@ -10,8 +10,8 @@ export interface SearchSelectOption {
 let nextId = 0;
 
 /**
- * Auswahlfeld mit Suche: sieht aus wie die anderen Felder, beim Öffnen steht oben eine Suchleiste,
- * die Liste darunter wird beim Tippen gefiltert. Bedienbar mit Maus und Tastatur (↑ ↓ Enter Esc).
+ * Auswahlfeld mit Suche: das Feld selbst ist die Suche. Zu zeigt es die Auswahl, beim Antippen wird es
+ * leer und die Liste darunter wird beim Tippen gefiltert. Bedienbar mit Maus und Tastatur (↑ ↓ Enter Esc).
  */
 @Component({
   selector: 'app-search-select',
@@ -37,7 +37,7 @@ export class SearchSelectComponent {
   readonly listId = `search-select-list-${nextId++}`;
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
-  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
   private readonly listElement = viewChild<ElementRef<HTMLElement>>('list');
 
   readonly selected = computed(() => this.options().find(option => option.id === this.value()) ?? null);
@@ -52,29 +52,31 @@ export class SearchSelectComponent {
     });
   });
 
-  constructor() {
-    // beim Öffnen direkt in die Suche, der gewählte Eintrag ist markiert
-    effect(() => {
-      if (!this.open()) return;
-      queueMicrotask(() => this.searchInput()?.nativeElement.focus());
-    });
+  /** Öffnet die Liste, das Feld wird leer zum Tippen, der gewählte Eintrag ist markiert */
+  openList(): void {
+    if (this.disabled() || this.open()) return;
+    this.query.set('');
+    const index = this.options().findIndex(option => option.id === this.value());
+    this.activeIndex.set(Math.max(index, 0));
+    this.open.set(true);
+    this.scrollActiveIntoView();
   }
 
+  /** Pfeil rechts im Feld: öffnet bzw. schließt und setzt den Cursor ins Feld */
   toggle(): void {
     if (this.disabled()) return;
     if (this.open()) {
       this.close();
       return;
     }
-    this.query.set('');
-    const index = this.options().findIndex(option => option.id === this.value());
-    this.activeIndex.set(Math.max(index, 0));
-    this.open.set(true);
-    queueMicrotask(() => this.scrollActiveIntoView());
+    this.searchInput().nativeElement.focus();
+    this.openList();
   }
 
+  /** Schließt die Liste, das Feld zeigt wieder die Auswahl */
   close(): void {
     this.open.set(false);
+    this.query.set('');
   }
 
   choose(option: SearchSelectOption): void {
@@ -83,11 +85,20 @@ export class SearchSelectComponent {
   }
 
   onSearch(value: string): void {
+    if (!this.open()) this.openList();
     this.query.set(value);
     this.activeIndex.set(0);
   }
 
   onKeydown(event: KeyboardEvent): void {
+    // zu: Pfeil nach unten oder Enter öffnet die Liste
+    if (!this.open()) {
+      if (event.key === 'ArrowDown' || event.key === 'Enter') {
+        event.preventDefault();
+        this.openList();
+      }
+      return;
+    }
     const count = this.filtered().length;
     switch (event.key) {
       case 'ArrowDown':

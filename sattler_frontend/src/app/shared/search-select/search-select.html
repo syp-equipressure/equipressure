@@ -1,40 +1,43 @@
-<div class="search-select" #host [class.is-open]="open()">
-  <button
-    type="button"
-    class="search-select-trigger"
-    [class.placeholder]="!selected()"
-    [disabled]="disabled()"
-    aria-haspopup="listbox"
-    [attr.aria-expanded]="open()"
-    [attr.aria-label]="label() ? label() + ': ' + (selected()?.label ?? placeholder()) : null"
-    (click)="toggle()"
-    (keydown.arrowdown)="!open() && toggle()"
-  >
-    <span class="search-select-value">{{ selected()?.label ?? placeholder() }}</span>
-    <span class="material-icons search-select-chevron" aria-hidden="true">expand_more</span>
-  </button>
+<div class="search-select" #host [class.is-open]="open()" [class.is-disabled]="disabled()">
+  <!-- das Feld selbst ist die Suche: zu zeigt es die Auswahl, offen wird darin getippt -->
+  <div class="search-select-field">
+    @if (open()) {
+      <span class="material-icons search-select-search-icon" aria-hidden="true">search</span>
+    }
+    <input
+      #searchInput
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      class="search-select-input"
+      [class.has-value]="selected() && !open()"
+      [disabled]="disabled()"
+      [placeholder]="open() ? (selected()?.label ?? searchPlaceholder()) : placeholder()"
+      [value]="open() ? query() : (selected()?.label ?? '')"
+      [attr.aria-label]="label() || null"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="listId"
+      [attr.aria-activedescendant]="open() && filtered().length ? optionId(activeIndex()) : null"
+      (focus)="openList()"
+      (click)="openList()"
+      (input)="onSearch($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+    />
+    <button
+      type="button"
+      class="search-select-toggle"
+      tabindex="-1"
+      [disabled]="disabled()"
+      [attr.aria-label]="open() ? 'Liste schließen' : 'Liste öffnen'"
+      (click)="toggle()"
+    >
+      <span class="material-icons search-select-chevron" aria-hidden="true">expand_more</span>
+    </button>
+  </div>
 
   @if (open()) {
     <div class="search-select-panel">
-      <div class="search-select-search">
-        <span class="material-icons" aria-hidden="true">search</span>
-        <input
-          #searchInput
-          type="search"
-          role="combobox"
-          autocomplete="off"
-          [placeholder]="searchPlaceholder()"
-          [attr.aria-label]="label() ? label() + ' suchen' : 'Suchen'"
-          aria-autocomplete="list"
-          [attr.aria-controls]="listId"
-          aria-expanded="true"
-          [attr.aria-activedescendant]="filtered().length ? optionId(activeIndex()) : null"
-          [value]="query()"
-          (input)="onSearch($any($event.target).value)"
-          (keydown)="onKeydown($event)"
-        />
-      </div>
-
       <ul class="search-select-list" role="listbox" #list [id]="listId" [attr.aria-label]="label() || null">
         @for (option of filtered(); track option.id; let index = $index) {
           <li
@@ -45,6 +48,7 @@
             [class.is-active]="index === activeIndex()"
             [class.is-selected]="option.id === value()"
             (pointerenter)="activeIndex.set(index)"
+            (pointerdown)="$event.preventDefault()"
             (click)="choose(option)"
           >
             <span class="search-select-text">
