@@ -169,19 +169,27 @@ class ProfilView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      // dieselbe Leiste wie auf den Unterseiten, der große Titel steht darunter am Anfang der Seite
+      appBar: const GroupedNavBar(previousPageTitle: 'Zurück', showBorder: false),
       body: CustomScrollView(
         // federt auch auf Android wie auf dem iPhone, damit "Ziehen zum Aktualisieren" überall gleich geht
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         slivers: [
-          const CupertinoSliverNavigationBar(
-            largeTitle: Text('Profil'),
-            previousPageTitle: 'Zurück',
-            backgroundColor: AppColors.background,
-            border: null,
-            // ohne Hero-Übergang zwischen den Leisten der Seiten
-            transitionBetweenRoutes: false,
-          ),
           if (onRefresh != null && !loading) CupertinoSliverRefreshControl(onRefresh: onRefresh),
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
+              child: Text(
+                'Profil',
+                style: TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.4,
+                  color: AppColors.textStrong,
+                ),
+              ),
+            ),
+          ),
           ..._content(),
         ],
       ),

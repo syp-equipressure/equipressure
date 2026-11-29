@@ -7,10 +7,24 @@ import 'package:reiterappfrontend/theme/app_colors.dart';
 /// Schrift der Listenzeilen, wie "Body" in iOS
 const TextStyle groupedBodyStyle = TextStyle(fontSize: 17, letterSpacing: -0.4, color: AppColors.textStrong);
 
-/// Grauer Wert rechts in einer Zeile
+/// Grauer Text rechts in einer Zeile, z. B. eine Anzahl oder "Besitzer:in"
 const TextStyle groupedValueStyle = TextStyle(fontSize: 17, letterSpacing: -0.4, color: AppColors.textSoft);
 
-/// Seite mit iOS-Navigationsleiste (kleiner Titel in der Mitte) auf grauem Grund.
+/// Bezeichnung eines Werts, grau und kleiner wie im Pferdeprofil, damit der Wert selbst auffällt
+const TextStyle groupedLabelStyle = TextStyle(fontSize: 15, letterSpacing: -0.2, color: AppColors.textSoft);
+
+/// Der Wert selbst bzw. die Eingabe: dunkel wie im Pferdeprofil
+const TextStyle groupedDataStyle = TextStyle(
+  fontSize: 16,
+  letterSpacing: -0.3,
+  fontWeight: FontWeight.w500,
+  color: AppColors.textStrong,
+);
+
+/// Höhe der Navigationsleiste, etwas höher als die 44 von iOS, damit Knöpfe und Titel Luft haben
+const double _navBarHeight = 52;
+
+/// Seite mit Navigationsleiste im iOS-Stil (kleiner Titel in der Mitte) auf grauem Grund.
 class GroupedPage extends StatelessWidget {
   final String title;
 
@@ -35,18 +49,121 @@ class GroupedPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: CupertinoNavigationBar(
-        middle: Text(title),
-        previousPageTitle: previousPageTitle,
-        leading: leading,
-        automaticallyImplyLeading: leading == null,
-        trailing: trailing,
-        backgroundColor: AppColors.background.withValues(alpha: 0.94),
-        border: const Border(bottom: BorderSide(color: AppColors.border, width: 0.5)),
-        // die Seiten werden mit Material-Routen geöffnet, ohne Hero-Übergang zwischen den Leisten
-        transitionBetweenRoutes: false,
-      ),
+      appBar: GroupedNavBar(title: title, previousPageTitle: previousPageTitle, leading: leading, trailing: trailing),
       body: body,
+    );
+  }
+}
+
+/// Navigationsleiste im iOS-Stil mit mehr Abstand: Zurück bzw. Abbrechen links, Titel in der Mitte,
+/// Aktion rechts. Der Titel bleibt immer genau in der Mitte und wird bei Platzmangel gekürzt.
+class GroupedNavBar extends StatelessWidget implements PreferredSizeWidget {
+  final String? title;
+  final String? previousPageTitle;
+  final Widget? leading;
+  final Widget? trailing;
+
+  /// Ohne Trennlinie unten, z. B. wenn darunter ein großer Titel folgt
+  final bool showBorder;
+
+  const GroupedNavBar({
+    super.key,
+    this.title,
+    this.previousPageTitle,
+    this.leading,
+    this.trailing,
+    this.showBorder = true,
+  });
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_navBarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final canPop = Navigator.of(context).canPop();
+    final start = leading ?? (canPop ? _BackButton(label: previousPageTitle ?? 'Zurück') : null);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        border: showBorder ? const Border(bottom: BorderSide(color: AppColors.border, width: 0.5)) : null,
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: _navBarHeight,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // links und rechts gleich breit, damit der Titel in der Mitte bleibt
+              final sideWidth = constraints.maxWidth * 0.3;
+              return Row(
+                children: [
+                  SizedBox(
+                    width: sideWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Align(alignment: Alignment.centerLeft, child: start),
+                    ),
+                  ),
+                  Expanded(
+                    child: title == null
+                        ? const SizedBox()
+                        : Text(
+                            title!,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.4,
+                              color: AppColors.textStrong,
+                            ),
+                          ),
+                  ),
+                  SizedBox(
+                    width: sideWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Align(alignment: Alignment.centerRight, child: trailing),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Zurück-Pfeil mit dem Titel der vorigen Seite
+class _BackButton extends StatelessWidget {
+  final String label;
+
+  const _BackButton({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoButton(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      minimumSize: const Size(44, 44),
+      onPressed: () => Navigator.of(context).maybePop(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(CupertinoIcons.chevron_back, size: 24, color: AppColors.primary),
+          const SizedBox(width: 2),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 17, letterSpacing: -0.4, color: AppColors.primary),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -64,11 +181,14 @@ class NavBarTextButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CupertinoButton(
-      padding: EdgeInsets.zero,
+      // Abstand rundherum, damit der Text nicht am Rand oder am Titel klebt
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       minimumSize: const Size(44, 44),
       onPressed: onPressed,
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 17,
           letterSpacing: -0.4,
@@ -204,6 +324,9 @@ class GroupedRow extends StatelessWidget {
   /// Pfeil am Ende, standardmäßig wenn die Zeile antippbar ist
   final bool? showChevron;
 
+  /// Zeile in einem Formular, z. B. "Geburtstag": Titel grau als Bezeichnung, Wert dunkel wie eine Eingabe
+  final bool isField;
+
   const GroupedRow({
     super.key,
     required this.title,
@@ -213,6 +336,7 @@ class GroupedRow extends StatelessWidget {
     this.value,
     this.onTap,
     this.showChevron,
+    this.isField = false,
   });
 
   @override
@@ -231,7 +355,7 @@ class GroupedRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: groupedBodyStyle),
+                    Text(title, style: isField ? groupedLabelStyle : groupedBodyStyle),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(
@@ -242,7 +366,10 @@ class GroupedRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (value != null) ...[const SizedBox(width: 8), Text(value!, style: groupedValueStyle)],
+              if (value != null) ...[
+                const SizedBox(width: 8),
+                Text(value!, style: isField ? groupedDataStyle : groupedValueStyle),
+              ],
               if (showChevron ?? onTap != null) ...[const SizedBox(width: 6), const GroupedChevron()],
             ],
           ),
@@ -266,12 +393,14 @@ class GroupedValueRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          // Bezeichnung und Wert auf derselben Grundlinie, auch bei unterschiedlicher Schriftgröße
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(label, style: groupedBodyStyle),
+            Text(label, style: groupedLabelStyle),
             const SizedBox(width: 16),
             Expanded(
-              child: Text(value.isEmpty ? '–' : value, textAlign: TextAlign.right, style: groupedValueStyle),
+              child: Text(value.isEmpty ? '–' : value, textAlign: TextAlign.right, style: groupedDataStyle),
             ),
           ],
         ),
@@ -343,29 +472,24 @@ class GroupedTextFieldRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // Bezeichnung und Eingabe auf derselben Grundlinie
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
-          SizedBox(
-            width: 104,
-            child: Padding(
-              // auf derselben Grundlinie wie der Text im Eingabefeld
-              padding: const EdgeInsets.only(top: 16),
-              child: Text(label, style: groupedBodyStyle),
-            ),
-          ),
+          SizedBox(width: 104, child: Text(label, style: groupedLabelStyle)),
           Expanded(
             child: TextFormField(
               controller: controller,
               validator: validator,
               keyboardType: keyboardType,
               textInputAction: textInputAction,
-              style: groupedBodyStyle,
+              style: groupedDataStyle,
               cursorColor: AppColors.primary,
               decoration: InputDecoration(
                 hintText: placeholder ?? label,
-                hintStyle: const TextStyle(fontSize: 17, letterSpacing: -0.4, color: AppColors.textMuted),
+                hintStyle: const TextStyle(fontSize: 16, letterSpacing: -0.3, color: AppColors.textMuted),
                 suffixText: suffix,
-                suffixStyle: groupedValueStyle,
+                suffixStyle: groupedLabelStyle,
                 // ohne Rahmen und Füllung, die Zeile selbst ist das Feld
                 filled: false,
                 border: InputBorder.none,
