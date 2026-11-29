@@ -29,7 +29,7 @@ npm start
 |Kontaktmöglichkeiten per E-Mail
 
 |`impressum.html`
-|Impressum (Anschrift fehlt noch, siehe TODO)
+|Impressum (Anschrift: HTL Leonding)
 
 |`css/styles.css`
 |Stil laut `DESIGN.md`: Geist, Weiß und Tintenblau, App-Violett nur für Aktionen
