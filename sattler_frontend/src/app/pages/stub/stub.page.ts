@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DataService } from '../../services/data.service';
 import { PageHeaderComponent } from '../../shared/page-header/page-header';
+import { SearchSelectComponent, SearchSelectOption } from '../../shared/search-select/search-select';
 import { Customer, fullName } from '../../models/customer.model';
 import { Horse } from '../../models/horse.model';
 import { Measurement } from '../../models/measurement.model';
@@ -54,7 +55,7 @@ function toGermanDate(value: string): string {
 @Component({
   selector: 'app-stub-page',
   standalone: true,
-  imports: [PageHeaderComponent, FormsModule, RouterLink],
+  imports: [PageHeaderComponent, FormsModule, RouterLink, SearchSelectComponent],
   templateUrl: './stub.page.html',
   styleUrl: './stub.page.scss',
 })
@@ -108,6 +109,23 @@ export class StubPage {
   });
 
   readonly availableHorses = computed(() => this.selectedOwner()?.horses ?? []);
+
+  /** Einträge der Suchauswahl: Name, darunter die Pferde, damit man auch nach dem Pferd suchen kann */
+  readonly ownerOptions = computed<SearchSelectOption[]>(() =>
+    this.owners().map(entry => ({
+      id: entry.owner.id,
+      label: fullName(entry.owner),
+      detail: entry.horses.length ? entry.horses.map(horse => horse.name).join(', ') : entry.owner.email,
+    })),
+  );
+
+  readonly horseOptions = computed<SearchSelectOption[]>(() =>
+    this.availableHorses().map(horse => ({
+      id: horse.id,
+      label: horse.name,
+      detail: horse.breed && horse.breed !== '–' ? horse.breed : undefined,
+    })),
+  );
 
   readonly selectedHorse = computed(() => {
     const horses = this.availableHorses();

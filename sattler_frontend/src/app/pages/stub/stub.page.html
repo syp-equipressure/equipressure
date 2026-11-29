@@ -18,18 +18,17 @@
             <div class="avatar" aria-hidden="true">{{ riderName().charAt(0) || '?' }}</div>
           </div>
 
-          <label class="field">
+          <div class="field">
             <span class="field-label">Name</span>
-            <div class="select-shell">
-              <select class="select-input" [value]="selectedOwnerId() ?? ''" (change)="selectOwner($any($event.target).value)">
-                <option value="" disabled>Reiter*in auswählen</option>
-                @for (entry of owners(); track entry.owner.id) {
-                  <option [value]="entry.owner.id" [selected]="entry.owner.id === selectedOwnerId()">{{ fullName(entry.owner) }}</option>
-                }
-              </select>
-              <span class="select-icon material-icons" [class.disabled]="!selectedOwner()">chevron_right</span>
-            </div>
-          </label>
+            <app-search-select
+              label="Reiter:in"
+              placeholder="Reiter*in auswählen"
+              searchPlaceholder="Name oder Pferd suchen …"
+              [options]="ownerOptions()"
+              [value]="selectedOwnerId()"
+              (valueChange)="selectOwner($event)"
+            />
+          </div>
 
           <div class="metrics">
             <div class="metric">
@@ -48,22 +47,17 @@
             <h3>Pferd</h3>
           </div>
 
-          <label class="field">
+          <div class="field">
             <span class="field-label">Name</span>
-            <div class="select-shell">
-              <select
-                class="select-input"
-                [value]="selectedHorseId() ?? ''"
-                [disabled]="!selectedOwner()"
-                (change)="selectHorse($any($event.target).value)"
-              >
-                <option value="" disabled>Pferd auswählen</option>
-                @for (entry of availableHorses(); track entry.id) {
-                  <option [value]="entry.id" [selected]="entry.id === selectedHorseId()">{{ entry.name }}</option>
-                }
-              </select>
-              <span class="select-icon material-icons">chevron_right</span>
-            </div>
+            <app-search-select
+              label="Pferd"
+              [placeholder]="selectedOwner() ? 'Pferd auswählen' : 'Zuerst Reiter*in auswählen'"
+              searchPlaceholder="Name oder Rasse suchen …"
+              [options]="horseOptions()"
+              [value]="selectedHorseId()"
+              [disabled]="!selectedOwner()"
+              (valueChange)="selectHorse($event)"
+            />
             @if (selectedOwner() && availableHorses().length === 0) {
               <small>
                 Keine Pferde vorhanden.
@@ -72,7 +66,7 @@
                 }
               </small>
             }
-          </label>
+          </div>
 
           <div class="metrics">
             <div class="metric">

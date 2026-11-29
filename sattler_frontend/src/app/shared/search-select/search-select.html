@@ -1,0 +1,72 @@
+<div class="search-select" #host [class.is-open]="open()">
+  <button
+    type="button"
+    class="search-select-trigger"
+    [class.placeholder]="!selected()"
+    [disabled]="disabled()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="label() ? label() + ': ' + (selected()?.label ?? placeholder()) : null"
+    (click)="toggle()"
+    (keydown.arrowdown)="!open() && toggle()"
+  >
+    <span class="search-select-value">{{ selected()?.label ?? placeholder() }}</span>
+    <span class="material-icons search-select-chevron" aria-hidden="true">expand_more</span>
+  </button>
+
+  @if (open()) {
+    <div class="search-select-panel">
+      <div class="search-select-search">
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input
+          #searchInput
+          type="search"
+          role="combobox"
+          autocomplete="off"
+          [placeholder]="searchPlaceholder()"
+          [attr.aria-label]="label() ? label() + ' suchen' : 'Suchen'"
+          aria-autocomplete="list"
+          [attr.aria-controls]="listId"
+          aria-expanded="true"
+          [attr.aria-activedescendant]="filtered().length ? optionId(activeIndex()) : null"
+          [value]="query()"
+          (input)="onSearch($any($event.target).value)"
+          (keydown)="onKeydown($event)"
+        />
+      </div>
+
+      <ul class="search-select-list" role="listbox" #list [id]="listId" [attr.aria-label]="label() || null">
+        @for (option of filtered(); track option.id; let index = $index) {
+          <li
+            role="option"
+            [id]="optionId(index)"
+            [attr.aria-selected]="option.id === value()"
+            [attr.data-active]="index === activeIndex()"
+            [class.is-active]="index === activeIndex()"
+            [class.is-selected]="option.id === value()"
+            (pointerenter)="activeIndex.set(index)"
+            (click)="choose(option)"
+          >
+            <span class="search-select-text">
+              <span class="search-select-label">{{ option.label }}</span>
+              @if (option.detail) {
+                <span class="search-select-detail">{{ option.detail }}</span>
+              }
+            </span>
+            @if (option.id === value()) {
+              <span class="material-icons search-select-check" aria-hidden="true">check</span>
+            }
+          </li>
+        } @empty {
+          <li class="search-select-empty" role="presentation">
+            @if (query()) {
+              Keine Treffer für „{{ query() }}“
+            } @else {
+              Keine Einträge vorhanden
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>
