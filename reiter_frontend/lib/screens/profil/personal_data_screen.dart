@@ -1,16 +1,14 @@
-import 'package:reiterappfrontend/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:reiterappfrontend/models/user_data.dart';
 import 'package:reiterappfrontend/screens/profil/edit_personal_data_screen.dart';
 import 'package:reiterappfrontend/services/person_service.dart';
+import 'package:reiterappfrontend/widgets/grouped_list.dart';
 
+/// Zeigt die persönlichen Daten zum Ablesen, "Bearbeiten" öffnet das Formular.
 class PersonalDataScreen extends StatefulWidget {
   final UserData userData;
 
-  const PersonalDataScreen({
-    super.key,
-    required this.userData,
-  });
+  const PersonalDataScreen({super.key, required this.userData});
 
   @override
   State<PersonalDataScreen> createState() => _PersonalDataScreenState();
@@ -22,7 +20,8 @@ class _PersonalDataScreenState extends State<PersonalDataScreen> {
   Future<void> _edit() async {
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => EditPersonalDataScreen(userData: userData)),
+      // von unten wie ein Formular auf dem iPhone
+      CupertinoPageRoute(fullscreenDialog: true, builder: (_) => EditPersonalDataScreen(userData: userData)),
     );
     if (saved != true) return;
 
@@ -32,143 +31,53 @@ class _PersonalDataScreenState extends State<PersonalDataScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.purple300,
-      appBar: AppBar(
-        backgroundColor: AppColors.purple300,
-        shape: const Border(),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textStrong),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Daten bearbeiten',
-            icon: const Icon(Icons.edit_outlined, color: AppColors.textStrong),
-            onPressed: _edit,
-          ),
-        ],
-      ),
-      body: Column(
+    return PersonalDataView(userData: userData, onEdit: _edit);
+  }
+}
+
+/// Aussehen der Seite, ohne Logik
+class PersonalDataView extends StatelessWidget {
+  final UserData userData;
+  final VoidCallback onEdit;
+
+  const PersonalDataView({super.key, required this.userData, required this.onEdit});
+
+  @override
+  Widget build(BuildContext context) {
+    return GroupedPage(
+      title: 'Persönliche Daten',
+      previousPageTitle: 'Profil',
+      trailing: NavBarTextButton(label: 'Bearbeiten', onPressed: onEdit),
+      body: ListView(
+        padding: const EdgeInsets.only(top: 24),
         children: [
-          // Header mit Avatar und Name
-          Container(
-            width: double.infinity,
-            color: AppColors.purple300,
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Column(
-              children: [
-                _buildAvatar(userData.imageUrl),
-                const SizedBox(height: 16),
-                Text(
-                  userData.name,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textStrong,
-                  ),
-                ),
-              ],
-            ),
+          GroupedSection(
+            dividerIndent: 16,
+            children: [
+              GroupedValueRow(label: 'Name', value: userData.name),
+              GroupedValueRow(label: 'Geburtstag', value: userData.birthDate),
+            ],
           ),
-
-          // Weißer Container mit Daten
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(30),
-                  topRight: Radius.circular(30),
-                ),
-                border: Border.all(
-                  color: AppColors.borderSoft,
-                  width: 2,
-                ),
-              ),
-              padding: const EdgeInsets.all(32),
-              child: ListView(
-                children: [
-                  _buildDataRow('Geburtsdatum:', userData.birthDate),
-                  Divider(height: 32, color: AppColors.border),
-                  _buildDataRow('Adresse:', userData.address),
-                  Divider(height: 32, color: AppColors.border),
-                  _buildDataRow('Email:', userData.email),
-                  Divider(height: 32, color: AppColors.border),
-                  _buildDataRow('Größe:', userData.height),
-                  Divider(height: 32, color: AppColors.border),
-                  _buildDataRow('Gewicht:', userData.weight),
-                ],
-              ),
-            ),
+          GroupedSection(
+            header: 'Kontakt',
+            footer: 'Mit dieser E-Mail-Adresse meldest du dich an. Sie lässt sich hier nicht ändern.',
+            dividerIndent: 16,
+            children: [
+              GroupedValueRow(label: 'E-Mail', value: userData.email),
+              GroupedValueRow(label: 'Adresse', value: userData.address.replaceFirst(', ', '\n')),
+            ],
+          ),
+          GroupedSection(
+            header: 'Für die Messung',
+            footer: 'Größe und Gewicht helfen, den gemessenen Satteldruck richtig einzuordnen.',
+            dividerIndent: 16,
+            children: [
+              GroupedValueRow(label: 'Größe', value: userData.height),
+              GroupedValueRow(label: 'Gewicht', value: userData.weight),
+            ],
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildAvatar(String? imageUrl) {
-    return Container(
-      width: 120,
-      height: 120,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.surface, width: 5),
-      ),
-      child: ClipOval(
-        child: imageUrl != null && imageUrl.isNotEmpty
-            ? Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: AppColors.surface,
-                    child: const Icon(
-                      Icons.person,
-                      size: 60,
-                      color: AppColors.textMuted,
-                    ),
-                  );
-                },
-              )
-            : Container(
-                color: AppColors.surface,
-                child: const Icon(
-                  Icons.person,
-                  size: 60,
-                  color: AppColors.textMuted,
-                ),
-              ),
-      ),
-    );
-  }
-
-  Widget _buildDataRow(String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            color: AppColors.textStrong,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontSize: 15,
-              color: AppColors.textStrong,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
