@@ -20,29 +20,38 @@ npm start
 |Datei |Inhalt
 
 |`index.html`
-|Startseite: Hero, Produkt, Warum EquiPressure, Ablauf, Zielgruppen, Gemeinsam messen und Leihgerät, Preise, FAQ, Kontakt
+|Startseite: Hero, Problem, So sieht Druck aus, Reiter-App, Sattler-Web-App, Dreieck Reiter:in–Sattler:in, Preise kurz, Demo
 
-|`ueber-uns.html`
-|Geschichte und Team
+|`angebot.html`
+|Preise, Gemeinsam kaufen und Leihgerät, FAQ
+
+|`kontakt.html`
+|Kontaktmöglichkeiten per E-Mail
 
 |`impressum.html`
 |Impressum (Anschrift fehlt noch, siehe TODO)
 
 |`css/styles.css`
-|Farben und Stil wie in Reiter-App und Sattler-Frontend, inklusive Dark Mode
+|Stil laut `DESIGN.md`: Geist, Weiß und Tintenblau, App-Violett nur für Aktionen
 
 |`js/main.js`
-|Handy-Menü und Jahreszahl im Footer
+|Handy-Menü, Linie unter der Kopfzeile, Beispiel-Heatmap (Beispieldaten, bis echte Messbilder vom Prototyp da sind), Linien im Dreieck
 
 |`package.json`
 |`npm start` zum lokalen Ansehen
 
-|`assets/img/`
-|Logo, App-Screenshots und Team-Avatare aus der Präsentation
+|`assets/`
+|Schrift Geist, Logo, Pferdefoto (Pixabay), App-Screenshots
 |===
+
+== Ein Abschnitt, ein Bildschirm
+
+Jeder Abschnitt mit der Klasse `screen` ist genau so hoch wie der Bildschirm unter der Kopfzeile
+und muss mit seinem Inhalt hineinpassen. Geprüft auf 1920×1080, 1440×900, 1366×768, 1280×720
+und 390×844. Auf dem Handy werden zweispaltige Inhalte (Preise, Stall/Leihgerät) zur Wischreihe.
 
 == Preise
 
 Kaufen kann man über die Website noch nicht. Alle Anfrage-Buttons öffnen das E-Mail-Programm
 mit passendem Betreff an equipressure.app@gmail.com.
-Die Preise stehen in `index.html` im Abschnitt `#preise`.
+Die Preise stehen in `angebot.html`, die Kurzfassung in `index.html`.
