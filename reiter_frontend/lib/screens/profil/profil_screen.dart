@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:reiterappfrontend/models/device.dart';
@@ -82,21 +81,19 @@ class _ProfilScreenState extends State<ProfilScreen> {
 
   /// Fragt nach, meldet ab und startet wieder beim Login
   Future<void> _confirmLogout() async {
-    final confirmed = await showCupertinoModalPopup<bool>(
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        message: const Text('Du kannst dich jederzeit wieder anmelden.'),
+      builder: (context) => AlertDialog(
+        title: const Text('Abmelden?'),
+        content: const Text('Du kannst dich jederzeit wieder anmelden.'),
         actions: [
-          CupertinoActionSheetAction(
-            isDestructiveAction: true,
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Abbrechen')),
+          TextButton(
             onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Abmelden'),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Abbrechen'),
-        ),
       ),
     );
     if (confirmed != true) return;
@@ -109,7 +106,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   Future<void> _openPersonalData(UserData userData) async {
-    await Navigator.push(context, CupertinoPageRoute(builder: (context) => PersonalDataScreen(userData: userData)));
+    await Navigator.push(context, MaterialPageRoute(builder: (context) => PersonalDataScreen(userData: userData)));
     // Name und Profilbild können sich geändert haben
     if (mounted && _personId != null) await _loadPerson(_personId!, showSpinner: false);
   }
@@ -129,18 +126,17 @@ class _ProfilScreenState extends State<ProfilScreen> {
           ? null
           : () => Navigator.push(
               context,
-              CupertinoPageRoute(
+              MaterialPageRoute(
                 builder: (context) => DevicesScreen(devices: devices, ownerId: _personId!),
               ),
             ),
-      onHorses: () => Navigator.push(context, CupertinoPageRoute(builder: (context) => const HorsesScreen())),
+      onHorses: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const HorsesScreen())),
       onLogout: _confirmLogout,
     );
   }
 }
 
-/// Aussehen des Profils, angelehnt an die iOS-Einstellungen: großer Titel, Profilbild mit Name und
-/// gruppierte Liste. Enthält keine Logik, damit es auch ohne Backend angezeigt werden kann.
+/// Aussehen des Profils im Stil der App. Enthält keine Logik, damit es auch ohne Backend angezeigt werden kann.
 class ProfilView extends StatelessWidget {
   final bool loading;
   final String? error;
@@ -167,83 +163,65 @@ class ProfilView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      // dieselbe Leiste wie auf den Unterseiten, der große Titel steht darunter am Anfang der Seite
-      appBar: const GroupedNavBar(previousPageTitle: 'Zurück', showBorder: false),
-      body: CustomScrollView(
-        // federt auch auf Android wie auf dem iPhone, damit "Ziehen zum Aktualisieren" überall gleich geht
-        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        slivers: [
-          if (onRefresh != null && !loading) CupertinoSliverRefreshControl(onRefresh: onRefresh),
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Text(
-                'Profil',
-                style: TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
-                  color: AppColors.textStrong,
-                ),
-              ),
-            ),
-          ),
-          ..._content(),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _content() {
-    if (loading) {
-      return const [
-        SliverFillRemaining(hasScrollBody: false, child: Center(child: CupertinoActivityIndicator(radius: 14))),
-      ];
-    }
     final data = userData;
     final deviceList = devices;
-    if (error != null || data == null || deviceList == null) {
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: _ErrorState(
-            message: error ?? 'Dein Profil ist unvollständig.',
-            onRetry: onRefresh,
-            onLogout: onLogout,
-          ),
-        ),
-      ];
-    }
-
-    return [
-      SliverToBoxAdapter(child: _ProfileHeader(userData: data)),
-      SliverToBoxAdapter(
-        child: GroupedSection(
-          children: [
-            GroupedRow(icon: CupertinoIcons.person_fill, title: 'Persönliche Daten', onTap: onPersonalData ?? () {}),
-            GroupedRow(
-              icon: CupertinoIcons.dot_radiowaves_left_right,
-              title: 'Messgeräte',
-              value: '${deviceList.length}',
-              onTap: onDevices ?? () {},
+    final ready = !loading && error == null && data != null && deviceList != null;
+    return GroupedPage(
+      title: 'Profil',
+      bottomBar: ready
+          ? GroupedBottomBar(
+              child: OutlinedButton.icon(
+                onPressed: onLogout,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  side: BorderSide(color: AppColors.error.withValues(alpha: 0.35)),
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: const Icon(Icons.logout, size: 20),
+                label: const Text('Abmelden', style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+            )
+          : null,
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : !ready
+          ? _ErrorState(message: error ?? 'Dein Profil ist unvollständig.', onRetry: onRefresh, onLogout: onLogout)
+          : RefreshIndicator(
+              onRefresh: onRefresh ?? () async {},
+              child: ListView(
+                padding: const EdgeInsets.only(top: 16),
+                children: [
+                  _ProfileHeader(userData: data),
+                  GroupedSection(
+                    children: [
+                      GroupedRow(
+                        icon: Icons.person_outline,
+                        title: 'Persönliche Daten',
+                        subtitle: 'Name, Adresse, Größe und Gewicht',
+                        onTap: onPersonalData ?? () {},
+                      ),
+                      GroupedRow(
+                        icon: Icons.sensors,
+                        title: 'Messgeräte',
+                        subtitle: deviceList.length == 1 ? '1 Gerät' : '${deviceList.length} Geräte',
+                        onTap: onDevices ?? () {},
+                      ),
+                      GroupedRow(
+                        icon: FontAwesomeIcons.horseHead,
+                        title: 'Meine Pferde',
+                        subtitle: 'Pferde und Messverläufe',
+                        onTap: onHorses,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            GroupedRow(icon: FontAwesomeIcons.horseHead, title: 'Meine Pferde', onTap: onHorses),
-          ],
-        ),
-      ),
-      SliverToBoxAdapter(
-        child: GroupedSection(
-          children: [GroupedActionRow(title: 'Abmelden', destructive: true, onTap: onLogout)],
-        ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: 16)),
-    ];
+    );
   }
 }
 
-/// Profilbild, Name und E-Mail in der Mitte, wie die Kontaktkarte auf dem iPhone
+/// Weiße Karte mit Profilbild, Name und E-Mail
 class _ProfileHeader extends StatelessWidget {
   final UserData userData;
 
@@ -252,30 +230,38 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
-      child: Column(
-        children: [
-          ProfileAvatar(name: userData.name, imageUrl: userData.imageUrl),
-          const SizedBox(height: 14),
-          Text(
-            userData.name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.3,
-              color: AppColors.textStrong,
-            ),
-          ),
-          if (userData.email.isNotEmpty) ...[
-            const SizedBox(height: 3),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.borderSoft),
+        ),
+        child: Column(
+          children: [
+            ProfileAvatar(name: userData.name, imageUrl: userData.imageUrl, size: 88),
+            const SizedBox(height: 14),
             Text(
-              userData.email,
+              userData.name,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, letterSpacing: -0.2, color: AppColors.textSoft),
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.3,
+                color: AppColors.textStrong,
+              ),
             ),
+            if (userData.email.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                userData.email,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 14, color: AppColors.textSoft),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -291,25 +277,28 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 0, 32, 80),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(CupertinoIcons.wifi_exclamationmark, size: 44, color: AppColors.textMuted),
-          const SizedBox(height: 14),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 15, height: 1.35, color: AppColors.textSoft),
-          ),
-          const SizedBox(height: 18),
-          if (onRetry != null) CupertinoButton.filled(onPressed: onRetry, child: const Text('Erneut laden')),
-          CupertinoButton(
-            onPressed: onLogout,
-            child: const Text('Abmelden', style: TextStyle(color: AppColors.error)),
-          ),
-        ],
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(32, 0, 32, 60),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off_rounded, size: 44, color: AppColors.textMuted),
+            const SizedBox(height: 14),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 15, height: 1.4, color: AppColors.textSoft),
+            ),
+            const SizedBox(height: 20),
+            if (onRetry != null) ElevatedButton(onPressed: onRetry, child: const Text('Erneut laden')),
+            TextButton(
+              onPressed: onLogout,
+              style: TextButton.styleFrom(foregroundColor: AppColors.error),
+              child: const Text('Abmelden'),
+            ),
+          ],
+        ),
       ),
     );
   }

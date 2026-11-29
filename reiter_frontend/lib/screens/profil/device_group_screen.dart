@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:reiterappfrontend/models/group_member.dart';
 import 'package:reiterappfrontend/services/device_service.dart';
 import 'package:reiterappfrontend/theme/app_colors.dart';
@@ -69,29 +69,27 @@ class _DeviceGroupScreenState extends State<DeviceGroupScreen> {
 
   Future<void> _addMember() async {
     final controller = TextEditingController();
-    final userId = await showCupertinoDialog<int>(
+    final userId = await showDialog<int>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
+      builder: (context) => AlertDialog(
         title: const Text('Mitglied hinzufügen'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Column(
-            children: [
-              const Text('Gib die Personen-ID der Person ein. Sie findet sie in ihrem Profil.'),
-              const SizedBox(height: 12),
-              CupertinoTextField(
-                controller: controller,
-                autofocus: true,
-                placeholder: 'Personen-ID',
-                keyboardType: TextInputType.number,
-              ),
-            ],
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Gib die Personen-ID der Person ein. Sie findet sie in ihrem Profil.'),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Personen-ID'),
+            ),
+          ],
         ),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
-          CupertinoDialogAction(
-            isDefaultAction: true,
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+          FilledButton(
             onPressed: () {
               final id = int.tryParse(controller.text.trim());
               if (id != null && id >= 0) Navigator.pop(context, id);
@@ -131,18 +129,35 @@ class _DeviceGroupScreenState extends State<DeviceGroupScreen> {
       return;
     }
 
-    final selected = await showCupertinoModalPopup<GroupMember>(
+    final selected = await showModalBottomSheet<GroupMember>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('Gerät übergeben an'),
-        message: const Text('Die Person wird neue Besitzerin oder neuer Besitzer und kann das Gerät verwalten.'),
-        actions: [
-          for (final member in candidates)
-            CupertinoActionSheetAction(onPressed: () => Navigator.pop(context, member), child: Text(member.name)),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Abbrechen'),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: Text(
+                'Gerät übergeben an',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textStrong),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                'Die Person wird neue Besitzerin oder neuer Besitzer und kann das Gerät verwalten.',
+                style: TextStyle(fontSize: 13, color: AppColors.textSoft),
+              ),
+            ),
+            for (final member in candidates)
+              ListTile(
+                leading: ProfileAvatar(name: member.name, imageUrl: member.imageUrl ?? '', size: 36),
+                title: Text(member.name),
+                onTap: () => Navigator.pop(context, member),
+              ),
+            const SizedBox(height: 8),
+          ],
         ),
       ),
     );
@@ -201,7 +216,7 @@ class DeviceGroupView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GroupedPage(title: 'Gerätegruppe', previousPageTitle: 'Zurück', body: _body());
+    return GroupedPage(title: 'Gerätegruppe', body: _body());
   }
 
   Widget _body() {
@@ -218,17 +233,17 @@ class DeviceGroupView extends StatelessWidget {
                 style: TextStyle(fontSize: 15, color: AppColors.textSoft),
               ),
               const SizedBox(height: 12),
-              CupertinoButton.filled(onPressed: onRetry, child: const Text('Erneut laden')),
+              ElevatedButton(onPressed: onRetry, child: const Text('Erneut laden')),
             ],
           ),
         ),
       );
     }
     final list = members;
-    if (list == null) return const Center(child: CupertinoActivityIndicator(radius: 14));
+    if (list == null) return const Center(child: CircularProgressIndicator());
 
     return ListView(
-      padding: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.only(top: 16),
       children: [
         GroupedSection(
           header: list.length == 1 ? '1 Mitglied' : '${list.length} Mitglieder',
@@ -240,15 +255,11 @@ class DeviceGroupView extends StatelessWidget {
           footer: 'Übergib das Gerät, wenn es künftig jemand anderem gehören soll.',
           children: [
             GroupedActionRow(
-              icon: CupertinoIcons.person_badge_plus,
+              icon: Icons.person_add_alt_1_outlined,
               title: 'Mitglied hinzufügen',
               onTap: busy ? null : onAdd,
             ),
-            GroupedActionRow(
-              icon: CupertinoIcons.arrow_right_arrow_left,
-              title: 'Gerät übergeben',
-              onTap: busy ? null : onTransfer,
-            ),
+            GroupedActionRow(icon: Icons.swap_horiz, title: 'Gerät übergeben', onTap: busy ? null : onTransfer),
           ],
         ),
       ],

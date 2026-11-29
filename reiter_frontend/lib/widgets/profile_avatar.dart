@@ -1,7 +1,7 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:reiterappfrontend/theme/app_colors.dart';
 
-/// Rundes Profilbild der angemeldeten Person, ohne Bild die Initialen auf Violett
+/// Rundes Profilbild aus einer Bild-Adresse, ohne Bild die Initialen in den Farben aller Profilbilder der App
 class ProfileAvatar extends StatelessWidget {
   final String name;
   final String imageUrl;
@@ -18,18 +18,13 @@ class ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initials = Container(
-      color: AppColors.purple400,
+      color: AppColors.avatarBackground,
       alignment: Alignment.center,
       child: _initials.isEmpty
-          ? Icon(CupertinoIcons.person_fill, size: size * 0.46, color: AppColors.onPrimary)
+          ? Icon(Icons.person_outline, size: size * 0.5, color: AppColors.avatarText)
           : Text(
               _initials,
-              style: TextStyle(
-                fontSize: size * 0.36,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
-                color: AppColors.onPrimary,
-              ),
+              style: TextStyle(fontSize: size * 0.36, fontWeight: FontWeight.w600, color: AppColors.avatarText),
             ),
     );
     return SizedBox(

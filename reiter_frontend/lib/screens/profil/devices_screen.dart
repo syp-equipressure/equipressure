@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:reiterappfrontend/models/device.dart';
@@ -47,26 +46,38 @@ class _DevicesScreenState extends State<DevicesScreen> {
     }
     if (!mounted) return;
 
-    // die Geräteart wie auf dem iPhone aus einer Liste von unten wählen
-    final categoryId = await showCupertinoModalPopup<int>(
+    // die Geräteart aus einer Liste von unten wählen
+    final categoryId = await showModalBottomSheet<int>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('Welches Gerät hast du?'),
-        message: Text('Gerätenummer $code'),
-        actions: [
-          for (final category in categories)
-            CupertinoActionSheetAction(
-              onPressed: () => Navigator.pop(context, category.id),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
               child: Text(
-                category.numOfAllowedPeople == 0
-                    ? category.name
-                    : '${category.name} (bis ${category.numOfAllowedPeople} weitere Personen)',
+                'Welches Gerät hast du?',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textStrong),
               ),
             ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Abbrechen'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('Gerätenummer $code', style: const TextStyle(fontSize: 13, color: AppColors.textSoft)),
+            ),
+            for (final category in categories)
+              ListTile(
+                leading: const Icon(Icons.sensors),
+                title: Text(category.name),
+                subtitle: Text(
+                  category.numOfAllowedPeople == 0
+                      ? 'Nur für dich'
+                      : 'Bis zu ${category.numOfAllowedPeople} weitere Personen',
+                ),
+                onTap: () => Navigator.pop(context, category.id),
+              ),
+            const SizedBox(height: 8),
+          ],
         ),
       ),
     );
@@ -93,7 +104,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
   Future<void> _openDevice(Device device) async {
     final removed = await Navigator.push<bool>(
       context,
-      CupertinoPageRoute(builder: (_) => _DeviceDetailScreen(device: device)),
+      MaterialPageRoute(builder: (_) => _DeviceDetailScreen(device: device)),
     );
     if (removed == true && mounted) {
       setState(() => widget.devices.removeWhere((d) => d.id == device.id));
@@ -118,24 +129,21 @@ class DevicesView extends StatelessWidget {
   Widget build(BuildContext context) {
     return GroupedPage(
       title: 'Messgeräte',
-      previousPageTitle: 'Profil',
-      trailing: CupertinoButton(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(44, 44),
-        onPressed: onAdd,
-        child: const Icon(CupertinoIcons.add, size: 26, color: AppColors.primary),
-      ),
+      // wie auf der Pferde-Seite: runder Knopf unten rechts
+      floatingActionButton: devices.isEmpty
+          ? null
+          : FloatingActionButton(tooltip: 'Gerät hinzufügen', onPressed: onAdd, child: const Icon(Icons.add)),
       body: devices.isEmpty
           ? _EmptyDevices(onAdd: onAdd)
           : ListView(
-              padding: const EdgeInsets.only(top: 24),
+              padding: const EdgeInsets.only(top: 16),
               children: [
                 GroupedSection(
                   footer: 'Mit „+“ fügst du ein weiteres Gerät hinzu, indem du den QR-Code auf dem Gerät scannst.',
                   children: [
                     for (final device in devices)
                       GroupedRow(
-                        icon: CupertinoIcons.dot_radiowaves_left_right,
+                        icon: Icons.sensors,
                         title: device.name,
                         subtitle: device.number,
                         onTap: () => onOpen(device),
@@ -162,7 +170,7 @@ class _EmptyDevices extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(CupertinoIcons.qrcode_viewfinder, size: 52, color: AppColors.textMuted),
+            const Icon(Icons.qr_code_scanner, size: 52, color: AppColors.textMuted),
             const SizedBox(height: 14),
             const Text(
               'Noch kein Messgerät',
@@ -180,7 +188,11 @@ class _EmptyDevices extends StatelessWidget {
               style: TextStyle(fontSize: 15, height: 1.35, color: AppColors.textSoft),
             ),
             const SizedBox(height: 18),
-            CupertinoButton.filled(onPressed: onAdd, child: const Text('QR-Code scannen')),
+            ElevatedButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.qr_code_scanner),
+              label: const Text('QR-Code scannen'),
+            ),
           ],
         ),
       ),
@@ -247,7 +259,6 @@ class _DeviceDetailScreenState extends State<_DeviceDetailScreen> {
     final connection = DeviceConnectionService();
     return GroupedPage(
       title: device.name,
-      previousPageTitle: 'Messgeräte',
       body: ListenableBuilder(
         listenable: connection,
         builder: (context, _) {
@@ -255,7 +266,7 @@ class _DeviceDetailScreenState extends State<_DeviceDetailScreen> {
           final connecting = connection.isConnectingTo(device);
           final error = connection.errorFor(device);
           return ListView(
-            padding: const EdgeInsets.only(top: 24),
+            padding: const EdgeInsets.only(top: 16),
             children: [
               GroupedSection(
                 dividerIndent: 16,
@@ -280,11 +291,11 @@ class _DeviceDetailScreenState extends State<_DeviceDetailScreen> {
                 footer: 'Personen in der Gerätegruppe dürfen mit diesem Gerät messen.',
                 children: [
                   GroupedRow(
-                    icon: CupertinoIcons.person_2_fill,
+                    icon: Icons.group_outlined,
                     title: 'Gerätegruppe',
                     onTap: () => Navigator.push(
                       context,
-                      CupertinoPageRoute(
+                      MaterialPageRoute(
                         builder: (_) => DeviceGroupScreen(deviceId: device.id, deviceName: device.name),
                       ),
                     ),

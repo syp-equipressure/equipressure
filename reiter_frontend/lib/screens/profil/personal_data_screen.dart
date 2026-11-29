@@ -1,10 +1,10 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:reiterappfrontend/models/user_data.dart';
 import 'package:reiterappfrontend/screens/profil/edit_personal_data_screen.dart';
 import 'package:reiterappfrontend/services/person_service.dart';
 import 'package:reiterappfrontend/widgets/grouped_list.dart';
 
-/// Zeigt die persönlichen Daten zum Ablesen, "Bearbeiten" öffnet das Formular.
+/// Zeigt die persönlichen Daten zum Ablesen, der Stift öffnet das Formular.
 class PersonalDataScreen extends StatefulWidget {
   final UserData userData;
 
@@ -20,8 +20,7 @@ class _PersonalDataScreenState extends State<PersonalDataScreen> {
   Future<void> _edit() async {
     final saved = await Navigator.push<bool>(
       context,
-      // von unten wie ein Formular auf dem iPhone
-      CupertinoPageRoute(fullscreenDialog: true, builder: (_) => EditPersonalDataScreen(userData: userData)),
+      MaterialPageRoute(builder: (_) => EditPersonalDataScreen(userData: userData)),
     );
     if (saved != true) return;
 
@@ -46,10 +45,13 @@ class PersonalDataView extends StatelessWidget {
   Widget build(BuildContext context) {
     return GroupedPage(
       title: 'Persönliche Daten',
-      previousPageTitle: 'Profil',
-      trailing: NavBarTextButton(label: 'Bearbeiten', onPressed: onEdit),
+      // wie im Pferdeprofil: Stift zum Bearbeiten
+      actions: [
+        IconButton(tooltip: 'Bearbeiten', icon: const Icon(Icons.edit_outlined), onPressed: onEdit),
+        const SizedBox(width: 4),
+      ],
       body: ListView(
-        padding: const EdgeInsets.only(top: 24),
+        padding: const EdgeInsets.only(top: 16),
         children: [
           GroupedSection(
             dividerIndent: 16,

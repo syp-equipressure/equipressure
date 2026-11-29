@@ -1,9 +1,10 @@
 import 'dart:io';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:reiterappfrontend/models/user_data.dart';
 import 'package:reiterappfrontend/services/person_service.dart';
 import 'package:reiterappfrontend/theme/app_colors.dart';
+import 'package:reiterappfrontend/theme/app_text_styles.dart';
 import 'package:reiterappfrontend/widgets/grouped_list.dart';
 import 'package:reiterappfrontend/widgets/profile_avatar.dart';
 
@@ -75,7 +76,6 @@ class _EditPersonalDataScreenState extends State<EditPersonalDataScreen> {
     return parts.length == 3 ? '${parts[2]}.${parts[1]}.${parts[0]}' : '';
   }
 
-  /// Datumsrad wie auf dem iPhone, übernommen wird beim Drehen
   Future<void> _pickBirthDate() async {
     FocusScope.of(context).unfocus();
     final now = DateTime.now();
@@ -83,34 +83,14 @@ class _EditPersonalDataScreenState extends State<EditPersonalDataScreen> {
     var initial = DateTime.tryParse(_dateOfBirth) ?? DateTime(now.year - 20);
     if (initial.isAfter(latest)) initial = latest;
 
-    await showCupertinoModalPopup<void>(
+    final date = await showDatePicker(
       context: context,
-      builder: (context) => Container(
-        height: 300,
-        color: AppColors.surface,
-        child: SafeArea(
-          top: false,
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: NavBarTextButton(label: 'Fertig', bold: true, onPressed: () => Navigator.pop(context)),
-              ),
-              Expanded(
-                child: CupertinoDatePicker(
-                  mode: CupertinoDatePickerMode.date,
-                  dateOrder: DatePickerDateOrder.dmy,
-                  initialDateTime: initial,
-                  minimumDate: DateTime(1900),
-                  maximumDate: latest,
-                  onDateTimeChanged: _setBirthDate,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      initialDate: initial,
+      firstDate: DateTime(1900),
+      lastDate: latest,
+      helpText: 'Geburtstag',
     );
+    if (date != null) _setBirthDate(date);
   }
 
   void _setBirthDate(DateTime date) {
@@ -168,7 +148,7 @@ class _EditPersonalDataScreenState extends State<EditPersonalDataScreen> {
         context,
         title: 'Nicht gespeichert',
         message:
-            'Deine Änderungen konnten nicht gespeichert werden. Prüfe die Internetverbindung und tippe noch einmal auf „Fertig“.',
+            'Deine Änderungen konnten nicht gespeichert werden. Prüfe die Internetverbindung und tippe noch einmal auf „Speichern“.',
       );
     }
   }
@@ -176,64 +156,97 @@ class _EditPersonalDataScreenState extends State<EditPersonalDataScreen> {
   @override
   Widget build(BuildContext context) {
     return GroupedPage(
-      title: 'Persönliche Daten',
-      leading: NavBarTextButton(label: 'Abbrechen', onPressed: _saving ? null : () => Navigator.pop(context)),
-      trailing: _saving
-          ? const Padding(padding: EdgeInsets.only(right: 8), child: CupertinoActivityIndicator())
-          : NavBarTextButton(label: 'Fertig', bold: true, onPressed: _save),
+      title: 'Daten bearbeiten',
+      // wie die Knöpfe unten im Pferdeprofil
+      bottomBar: GroupedBottomBar(
+        child: ElevatedButton(
+          onPressed: _saving ? null : _save,
+          style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          child: _saving
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
+                )
+              : const Text('Speichern', style: TextStyle(fontWeight: FontWeight.w600)),
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.only(top: 24),
+          padding: const EdgeInsets.only(top: 20),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
             _buildPhoto(),
-            GroupedSection(
-              dividerIndent: 16,
+            _FormCard(
+              title: 'Name',
               children: [
                 GroupedTextFieldRow(label: 'Vorname', controller: _firstName, validator: _required),
                 GroupedTextFieldRow(label: 'Nachname', controller: _lastName, validator: _required),
-                GroupedRow(
-                  title: 'Geburtstag',
-                  isField: true,
-                  value: _birthDate.text.isEmpty ? 'Auswählen' : _birthDate.text,
-                  showChevron: false,
-                  onTap: _saving ? null : _pickBirthDate,
-                ),
-              ],
-            ),
-            GroupedSection(
-              header: 'Adresse',
-              dividerIndent: 16,
-              children: [
-                GroupedTextFieldRow(label: 'Straße', controller: _street, placeholder: 'Straße und Nr. (optional)'),
-                GroupedTextFieldRow(
-                  label: 'PLZ',
-                  controller: _postalCode,
+                TextFormField(
+                  controller: _birthDate,
+                  readOnly: true,
                   validator: _required,
-                  keyboardType: TextInputType.number,
+                  onTap: _saving ? null : _pickBirthDate,
+                  style: groupedDataStyle,
+                  decoration: const InputDecoration(
+                    labelText: 'Geburtstag',
+                    suffixIcon: Icon(Icons.calendar_today_outlined, size: 20),
+                  ),
                 ),
-                GroupedTextFieldRow(label: 'Ort', controller: _city, validator: _required),
               ],
             ),
-            GroupedSection(
-              header: 'Für die Messung',
-              dividerIndent: 16,
+            _FormCard(
+              title: 'Adresse',
               children: [
-                GroupedTextFieldRow(
-                  label: 'Größe',
-                  controller: _height,
-                  validator: _positiveNumber,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  suffix: 'cm',
+                GroupedTextFieldRow(label: 'Straße und Hausnummer', controller: _street, placeholder: 'optional'),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 110,
+                      child: GroupedTextFieldRow(
+                        label: 'PLZ',
+                        controller: _postalCode,
+                        validator: _required,
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GroupedTextFieldRow(label: 'Ort', controller: _city, validator: _required),
+                    ),
+                  ],
                 ),
-                GroupedTextFieldRow(
-                  label: 'Gewicht',
-                  controller: _weight,
-                  validator: _positiveNumber,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  suffix: 'kg',
-                  textInputAction: TextInputAction.done,
+              ],
+            ),
+            _FormCard(
+              title: 'Für die Messung',
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: GroupedTextFieldRow(
+                        label: 'Größe',
+                        controller: _height,
+                        validator: _positiveNumber,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        suffix: 'cm',
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GroupedTextFieldRow(
+                        label: 'Gewicht',
+                        controller: _weight,
+                        validator: _positiveNumber,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        suffix: 'kg',
+                        textInputAction: TextInputAction.done,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -243,26 +256,70 @@ class _EditPersonalDataScreenState extends State<EditPersonalDataScreen> {
     );
   }
 
-  /// Profilbild mit "Foto ändern" darunter, wie beim Bearbeiten eines Kontakts
+  /// Profilbild mit Kamera-Knopf, antippen wählt ein neues Foto
   Widget _buildPhoto() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Column(
-        children: [
-          GestureDetector(
-            onTap: _saving ? null : _pickImage,
-            child: _selectedImage != null
-                ? ClipOval(child: Image.file(_selectedImage!, width: 96, height: 96, fit: BoxFit.cover))
-                : ProfileAvatar(name: widget.userData.name, imageUrl: widget.userData.imageUrl),
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Center(
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: _saving ? null : _pickImage,
+          child: Stack(
+            children: [
+              _selectedImage != null
+                  ? ClipOval(child: Image.file(_selectedImage!, width: 96, height: 96, fit: BoxFit.cover))
+                  : ProfileAvatar(name: widget.userData.name, imageUrl: widget.userData.imageUrl),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.background, width: 2.5),
+                  ),
+                  child: const Icon(Icons.photo_camera_outlined, size: 16, color: AppColors.onPrimary),
+                ),
+              ),
+            ],
           ),
-          CupertinoButton(
-            onPressed: _saving ? null : _pickImage,
-            child: Text(
-              _selectedImage != null || widget.userData.imageUrl.isNotEmpty ? 'Foto ändern' : 'Foto hinzufügen',
-              style: const TextStyle(fontSize: 15, color: AppColors.primary),
+        ),
+      ),
+    );
+  }
+}
+
+/// Weiße Karte mit grauer Überschrift für einen Teil des Formulars
+class _FormCard extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+
+  const _FormCard({required this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.borderSoft),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(title, style: AppTextStyles.sectionTitle),
             ),
-          ),
-        ],
+            ...children,
+            const SizedBox(height: 10),
+          ],
+        ),
       ),
     );
   }
