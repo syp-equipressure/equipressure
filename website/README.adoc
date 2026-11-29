@@ -41,7 +41,7 @@ npm start
 |`npm start` zum lokalen Ansehen
 
 |`assets/`
-|Schrift Geist, Logo, Pferdefoto (Pixabay), App-Screenshots
+|Schrift Geist, Logo, Pferdefoto Bonita, App-Screenshots
 |===
 
 == Ein Abschnitt, ein Bildschirm
