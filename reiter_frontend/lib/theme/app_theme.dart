@@ -24,21 +24,67 @@ class AppTheme {
     ),
     scaffoldBackgroundColor: AppColors.background,
     dividerColor: AppColors.borderSoft,
-    dividerTheme: const DividerThemeData(color: AppColors.borderSoft, thickness: 1),
+    dividerTheme: const DividerThemeData(
+      color: AppColors.borderSoft,
+      thickness: 1,
+    ),
 
-    // AppBar: weiß mit feiner Linie wie die Kopfzeile im Sattler-Frontend
+    // AppBar: weiß mit feiner Linie wie die Kopfzeile im Sattler-Frontend,
+    // der Titel auf iPhone und Android gleich in der Mitte
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.textStrong,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
+      centerTitle: true,
       shape: Border(bottom: BorderSide(color: AppColors.borderSoft)),
       titleTextStyle: TextStyle(
         color: AppColors.textStrong,
-        fontSize: 18,
+        fontSize: 17,
         fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
       ),
+    ),
+
+    // Listenzeilen wie in den Karten der App
+    listTileTheme: const ListTileThemeData(
+      iconColor: AppColors.primary,
+      titleTextStyle: TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textStrong,
+      ),
+      subtitleTextStyle: TextStyle(fontSize: 13, color: AppColors.textSoft),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16),
+    ),
+
+    // Auswahl-Chips: weiß mit feinem Rand, ausgewählt hell violett
+    chipTheme: ChipThemeData(
+      backgroundColor: AppColors.surface,
+      selectedColor: AppColors.purple50,
+      side: const BorderSide(color: AppColors.border),
+      labelStyle: const TextStyle(fontSize: 13, color: AppColors.textStrong),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      checkmarkColor: AppColors.primary,
+    ),
+
+    // Blätter von unten mit runden Ecken und Griff
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      dragHandleColor: AppColors.border,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      headerBackgroundColor: AppColors.primary,
+      headerForegroundColor: AppColors.onPrimary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
 
     // Hauptbutton: violett mit weißer Schrift
@@ -76,7 +122,9 @@ class AppTheme {
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.onPrimary,
       elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+      ),
     ),
 
     // Eingabefelder mit Rahmen, beim Fokus violett
@@ -117,25 +165,44 @@ class AppTheme {
     dialogTheme: DialogThemeData(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      titleTextStyle: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textStrong,
+      ),
+      contentTextStyle: const TextStyle(
+        fontSize: 15,
+        height: 1.4,
+        color: AppColors.textSoft,
+      ),
     ),
-    snackBarTheme: const SnackBarThemeData(
+    snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.textStrong,
-      contentTextStyle: TextStyle(color: AppColors.onPrimary),
+      contentTextStyle: const TextStyle(
+        color: AppColors.onPrimary,
+        fontSize: 14,
+      ),
       behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: AppColors.primary,
+    ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : null,
+        (states) =>
+            states.contains(WidgetState.selected) ? AppColors.primary : null,
       ),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.onPrimary : null,
+        (states) =>
+            states.contains(WidgetState.selected) ? AppColors.onPrimary : null,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? AppColors.primary : null,
+        (states) =>
+            states.contains(WidgetState.selected) ? AppColors.primary : null,
       ),
     ),
   );

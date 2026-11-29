@@ -4,6 +4,21 @@ import 'app_colors.dart';
 class AppTextStyles {
   AppTextStyles._();
 
+  /// Überschrift oben auf einer Seite, z. B. "Meine Pferde" oder "Profil"
+  static const pageTitle = TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.3,
+    color: AppColors.textPrimary,
+  );
+
+  /// Kleine graue Überschrift über einer Karte
+  static const sectionTitle = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSoft,
+  );
+
   // Headings
   static const h1 = TextStyle(
     fontSize: 28,
@@ -50,10 +65,7 @@ class AppTextStyles {
   );
 
   // Button
-  static const button = TextStyle(
-    fontSize: 16,
-    fontWeight: FontWeight.w500,
-  );
+  static const button = TextStyle(fontSize: 16, fontWeight: FontWeight.w500);
 
   static const buttonLarge = TextStyle(
     fontSize: 18,

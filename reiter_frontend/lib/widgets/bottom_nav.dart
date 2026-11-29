@@ -44,8 +44,18 @@ class AppBottomNav extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
         children: [
-          _item(context, AppTab.horses, 'Pferde', svgPath: 'assets/icon/horseIcon.svg'),
-          _item(context, AppTab.measurement, 'Messung', icon: Icons.add_circle_outline),
+          _item(
+            context,
+            AppTab.horses,
+            'Pferde',
+            svgPath: 'assets/icon/horseIcon.svg',
+          ),
+          _item(
+            context,
+            AppTab.measurement,
+            'Messung',
+            icon: Icons.add_circle_outline,
+          ),
           // zeigt die Anzahl der ungelesenen Chat-Nachrichten
           Expanded(
             child: ListenableBuilder(
@@ -109,24 +119,33 @@ class _BottomNavItem extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Badge(
-              isLabelVisible: badge > 0,
-              label: Text('$badge'),
-              backgroundColor: AppColors.primary,
-              child: svgPath != null
-                  ? SvgPicture.asset(
-                      svgPath!,
-                      width: 24,
-                      height: 24,
-                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                    )
-                  : Icon(icon, size: 24, color: color),
+            // die ausgewählte Seite bekommt eine hell violette Fläche hinter dem Symbol
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.purple100 : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Badge(
+                isLabelVisible: badge > 0,
+                label: Text('$badge'),
+                backgroundColor: AppColors.primary,
+                child: svgPath != null
+                    ? SvgPicture.asset(
+                        svgPath!,
+                        width: 24,
+                        height: 24,
+                        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                      )
+                    : Icon(icon, size: 24, color: color),
+              ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             Text(
               label,
               style: TextStyle(

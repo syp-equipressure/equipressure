@@ -1753,11 +1753,11 @@ class _FindSaddlerState extends State<FindSaddler> {
 
     return CircleAvatar(
       radius: radius,
-      backgroundColor: AppColors.successLight,
+      backgroundColor: AppColors.avatarBackground,
       child: Text(
         _getInitials(saddler.name),
         style: TextStyle(
-          color: AppColors.success,
+          color: AppColors.avatarText,
           fontWeight: FontWeight.bold,
           fontSize: radius * 0.6,
         ),

@@ -117,10 +117,10 @@ class _SaddlerProfileScreenState extends State<SaddlerProfileScreen> {
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              color: AppColors.successLight,
+              color: AppColors.avatarBackground,
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppColors.successLight,
+                color: AppColors.avatarBackground,
                 width: 2,
               ),
             ),
@@ -138,11 +138,8 @@ class _SaddlerProfileScreenState extends State<SaddlerProfileScreen> {
                       fit: BoxFit.cover,
                     ),
                   )
-                : Icon(
-                    Icons.eco,
-                    size: 50,
-                    color: AppColors.success,
-                  ),
+                // ohne Bild die Initialen, wie überall in der App
+                : PersonAvatar(personId: _saddler.id, imageUpdatedAt: null, name: _saddler.name, radius: 50),
           ),
           const SizedBox(height: 16),
           Text(

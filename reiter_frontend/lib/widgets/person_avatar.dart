@@ -30,14 +30,14 @@ class PersonAvatar extends StatelessWidget {
     final url = PersonService.imageUrl(personId, imageUpdatedAt);
     return CircleAvatar(
       radius: radius,
-      backgroundColor: AppColors.successLight,
+      backgroundColor: AppColors.avatarBackground,
       foregroundImage: url == null ? null : NetworkImage(url),
       onForegroundImageError: url == null ? null : (_, _) {},
       child: Text(
         _initials,
         style: TextStyle(
-          color: AppColors.success,
-          fontWeight: FontWeight.bold,
+          color: AppColors.avatarText,
+          fontWeight: FontWeight.w600,
           fontSize: radius * 0.6,
         ),
       ),

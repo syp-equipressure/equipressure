@@ -51,6 +51,10 @@ class AppColors {
   static const inactive = textMuted;
   static const error = accentRed;
 
+  // Profilbilder ohne Foto: Initialen, überall in der App gleich
+  static const avatarBackground = purple100;
+  static const avatarText = purple600;
+
   // Geschlecht der Pferde
   static const female = Color(0xFFE75480);
   static const male = Color(0xFF3B82F6);
