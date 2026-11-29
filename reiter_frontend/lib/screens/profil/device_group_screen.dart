@@ -1,425 +1,279 @@
-import 'package:reiterappfrontend/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:reiterappfrontend/models/group_member.dart';
 import 'package:reiterappfrontend/services/device_service.dart';
+import 'package:reiterappfrontend/theme/app_colors.dart';
+import 'package:reiterappfrontend/widgets/grouped_list.dart';
+import 'package:reiterappfrontend/widgets/profile_avatar.dart';
 
+/// Die Personen, die mit einem Gerät messen dürfen. Nach links wischen entfernt jemanden.
 class DeviceGroupScreen extends StatefulWidget {
   final String deviceId;
   final String deviceName;
 
-  const DeviceGroupScreen({
-    super.key,
-    required this.deviceId,
-    required this.deviceName,
-  });
+  const DeviceGroupScreen({super.key, required this.deviceId, required this.deviceName});
 
   @override
   State<DeviceGroupScreen> createState() => _DeviceGroupScreenState();
 }
 
 class _DeviceGroupScreenState extends State<DeviceGroupScreen> {
-  late Future<List<GroupMember>> _membersFuture;
+  List<GroupMember>? _members;
+  bool _loadFailed = false;
   bool _isUpdating = false;
 
   @override
   void initState() {
     super.initState();
-    _membersFuture = DeviceService.getGroupMembers(widget.deviceId);
+    _load();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textStrong),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          children: [
-            const Text(
-              'Meine Gruppe',
-              style: TextStyle(
-                color: AppColors.textStrong,
-                fontWeight: FontWeight.w500,
-                fontSize: 18,
-              ),
-            ),
-            FutureBuilder<List<GroupMember>>(
-              future: _membersFuture,
-              builder: (context, snapshot) {
-                if (snapshot.hasData) {
-                  return Text(
-                    '${snapshot.data!.length} Mitglieder*innen',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textMuted,
-                      fontWeight: FontWeight.normal,
-                    ),
-                  );
-                }
-                return Text(
-                  'Lädt...',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                );
-              },
-            ),
-          ],
-        ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.info_outline, color: AppColors.textStrong),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: FutureBuilder<List<GroupMember>>(
-        future: _membersFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+  Future<void> _load() async {
+    setState(() => _loadFailed = false);
+    try {
+      final members = await DeviceService.getGroupMembers(widget.deviceId);
+      if (mounted) setState(() => _members = members);
+    } catch (_) {
+      if (mounted) setState(() => _loadFailed = true);
+    }
+  }
 
-          if (snapshot.hasError) {
-            return Center(
-              child: Text('Fehler beim Laden der Daten: ${snapshot.error}'),
-            );
-          }
-
-          final members = snapshot.data ?? [];
-
-          return Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 20),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: members.length,
-                    itemBuilder: (context, index) {
-                      final member = members[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: _buildMemberTile(
-                          member,
-                          canRemove: !member.isCurrentUser && !member.isOwner,
-                          onRemove: () {
-                            _showDeleteMemberDialog(context, member);
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      OutlinedButton(
-                        onPressed: _isUpdating ? null : _showAddMemberDialog,
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text('Mitglied hinzufügen'),
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton(
-                        onPressed: _isUpdating
-                            ? null
-                            : () => _showTransferOwnerDialog(members),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.error,
-                          side: const BorderSide(color: AppColors.error, width: 1.5),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text(
-                          'Gerät übergeben',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
+  /// Fragt nach und entfernt die Person. Gibt true zurück, wenn sie entfernt wurde.
+  Future<bool> _removeMember(GroupMember member) async {
+    final confirmed = await confirmDestructive(
+      context,
+      title: '${member.name} entfernen?',
+      message: '${member.name} kann danach nicht mehr mit „${widget.deviceName}“ messen.',
+      action: 'Entfernen',
     );
-  }
+    if (!confirmed || !mounted) return false;
 
-  Widget _buildMemberTile(
-    GroupMember member, {
-    bool canRemove = false,
-    VoidCallback? onRemove,
-  }) {
-    // Generate initials from member name
-    final initials = member.name
-        .split(' ')
-        .map((word) => word.isNotEmpty ? word[0].toUpperCase() : '')
-        .take(2)
-        .join();
-
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 28,
-          backgroundColor: _getColorForMember(member.id),
-          child: Text(
-            initials,
-            style: const TextStyle(
-              color: AppColors.surface,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Text(
-            member.name,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textStrong,
-            ),
-          ),
-        ),
-        if (member.isOwner)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.border, width: 1),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              'Owner',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.textSoft,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        if (canRemove)
-          IconButton(
-            icon: Icon(Icons.delete_outline, color: AppColors.textSoft),
-            onPressed: onRemove,
-          ),
-      ],
-    );
-  }
-
-  Color _getColorForMember(String memberId) {
-    final colors = [
-      AppColors.primary,
-      AppColors.success,
-      AppColors.warning,
-      AppColors.error,
-      AppColors.primary,
-      AppColors.purple300,
-      AppColors.warning,
-      AppColors.purple400,
-    ];
-
-    // Use hash of memberId to consistently pick a color
-    final hash = memberId.hashCode.abs();
-    return colors[hash % colors.length];
-  }
-
-  void _showDeleteMemberDialog(BuildContext context, GroupMember member) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Mitglied entfernen?'),
-          content: Text(
-            'Sind Sie sicher, dass Sie "${member.name}" aus der Gruppe entfernen möchten?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Abbrechen'),
-            ),
-            TextButton(
-              onPressed: _isUpdating
-                  ? null
-                  : () {
-                      Navigator.pop(context);
-                      _removeMember(member);
-                    },
-              child: const Text(
-                'Entfernen',
-                style: TextStyle(color: AppColors.error),
-              ),
-            ),
-          ],
+    setState(() => _isUpdating = true);
+    try {
+      await DeviceService.removeUserFromDevice(widget.deviceId, int.parse(member.id));
+      if (!mounted) return false;
+      setState(() => _members = _members?.where((m) => m.id != member.id).toList());
+      return true;
+    } catch (_) {
+      if (mounted) {
+        await showErrorAlert(
+          context,
+          title: 'Nicht entfernt',
+          message: '${member.name} konnte nicht entfernt werden. Prüfe die Internetverbindung.',
         );
-      },
-    );
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _isUpdating = false);
+    }
   }
 
-  Future<void> _showAddMemberDialog() async {
-    final formKey = GlobalKey<FormState>();
-    final userIdController = TextEditingController();
-    final userId = await showDialog<int>(
+  Future<void> _addMember() async {
+    final controller = TextEditingController();
+    final userId = await showCupertinoDialog<int>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => CupertinoAlertDialog(
         title: const Text('Mitglied hinzufügen'),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            controller: userIdController,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Personen-ID',
-              hintText: 'Numerische ID eingeben',
-              helperText:
-                  'Das Backend stellt keine Personenliste zum Auswählen bereit.',
-            ),
-            validator: (value) {
-              final parsed = int.tryParse(value?.trim() ?? '');
-              return parsed == null || parsed < 0
-                  ? 'Bitte eine gültige Personen-ID eingeben.'
-                  : null;
-            },
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Column(
+            children: [
+              const Text('Gib die Personen-ID der Person ein. Sie findet sie in ihrem Profil.'),
+              const SizedBox(height: 12),
+              CupertinoTextField(
+                controller: controller,
+                autofocus: true,
+                placeholder: 'Personen-ID',
+                keyboardType: TextInputType.number,
+              ),
+            ],
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Abbrechen'),
-          ),
-          FilledButton(
+          CupertinoDialogAction(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+          CupertinoDialogAction(
+            isDefaultAction: true,
             onPressed: () {
-              if (formKey.currentState!.validate()) {
-                Navigator.pop(context, int.parse(userIdController.text.trim()));
-              }
+              final id = int.tryParse(controller.text.trim());
+              if (id != null && id >= 0) Navigator.pop(context, id);
             },
             child: const Text('Hinzufügen'),
           ),
         ],
       ),
     );
-    userIdController.dispose();
+    controller.dispose();
     if (userId == null || !mounted) return;
 
     setState(() => _isUpdating = true);
     try {
       await DeviceService.addUserToDevice(widget.deviceId, userId);
+      await _load();
+    } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _membersFuture = DeviceService.getGroupMembers(widget.deviceId);
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mitglied wurde hinzugefügt.')),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Mitglied konnte nicht hinzugefügt werden: $error'),
-        ),
+      await showErrorAlert(
+        context,
+        title: 'Nicht hinzugefügt',
+        message: 'Es gibt keine Person mit dieser ID, oder das Gerät hat keinen freien Platz mehr.',
       );
     } finally {
       if (mounted) setState(() => _isUpdating = false);
     }
   }
 
-  Future<void> _removeMember(GroupMember member) async {
-    setState(() => _isUpdating = true);
-    try {
-      await DeviceService.removeUserFromDevice(widget.deviceId, int.parse(member.id));
-      if (!mounted) return;
-      setState(() {
-        _membersFuture = DeviceService.getGroupMembers(widget.deviceId);
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${member.name} wurde aus der Gruppe entfernt'),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Mitglied konnte nicht entfernt werden: $error'),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isUpdating = false);
-    }
-  }
-
-  Future<void> _showTransferOwnerDialog(List<GroupMember> members) async {
-    final eligibleMembers = members.where((member) => !member.isOwner).toList();
-    if (eligibleMembers.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Es gibt keine Person, an die das Gerät übergeben werden kann.',
-          ),
-        ),
+  Future<void> _transferOwnership() async {
+    final candidates = (_members ?? []).where((member) => !member.isOwner).toList();
+    if (candidates.isEmpty) {
+      await showErrorAlert(
+        context,
+        title: 'Niemand zum Übergeben',
+        message: 'Füge zuerst die Person zur Gerätegruppe hinzu, die das Gerät übernehmen soll.',
       );
       return;
     }
 
-    final selectedMember = await showDialog<GroupMember>(
+    final selected = await showCupertinoModalPopup<GroupMember>(
       context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Neue Besitzerin oder neuen Besitzer auswählen'),
-        children: eligibleMembers
-            .map(
-              (member) => SimpleDialogOption(
-                onPressed: () => Navigator.pop(context, member),
-                child: Text(member.name),
-              ),
-            )
-            .toList(),
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Gerät übergeben an'),
+        message: const Text('Die Person wird neue Besitzerin oder neuer Besitzer und kann das Gerät verwalten.'),
+        actions: [
+          for (final member in candidates)
+            CupertinoActionSheetAction(onPressed: () => Navigator.pop(context, member), child: Text(member.name)),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Abbrechen'),
+        ),
       ),
     );
-    if (selectedMember == null || !mounted) return;
+    if (selected == null || !mounted) return;
 
     setState(() => _isUpdating = true);
     try {
-      await DeviceService.changeDeviceOwner(widget.deviceId, int.parse(selectedMember.id));
+      await DeviceService.changeDeviceOwner(widget.deviceId, int.parse(selected.id));
+      await _load();
+    } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _membersFuture = DeviceService.getGroupMembers(widget.deviceId);
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${selectedMember.name} ist jetzt Besitzer*in des Geräts.',
-          ),
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Besitz konnte nicht übertragen werden: $error'),
-        ),
+      await showErrorAlert(
+        context,
+        title: 'Nicht übergeben',
+        message: 'Das Gerät konnte nicht an ${selected.name} übergeben werden. Versuche es später noch einmal.',
       );
     } finally {
       if (mounted) setState(() => _isUpdating = false);
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DeviceGroupView(
+      members: _members,
+      loadFailed: _loadFailed,
+      busy: _isUpdating,
+      onRetry: _load,
+      onAdd: _addMember,
+      onRemove: _removeMember,
+      onTransfer: _transferOwnership,
+    );
+  }
+}
+
+/// Aussehen der Gerätegruppe, ohne Logik
+class DeviceGroupView extends StatelessWidget {
+  final List<GroupMember>? members;
+  final bool loadFailed;
+  final bool busy;
+  final VoidCallback onRetry;
+  final VoidCallback onAdd;
+  final Future<bool> Function(GroupMember member) onRemove;
+  final VoidCallback onTransfer;
+
+  const DeviceGroupView({
+    super.key,
+    required this.members,
+    required this.loadFailed,
+    required this.busy,
+    required this.onRetry,
+    required this.onAdd,
+    required this.onRemove,
+    required this.onTransfer,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GroupedPage(title: 'Gerätegruppe', previousPageTitle: 'Zurück', body: _body());
+  }
+
+  Widget _body() {
+    if (loadFailed) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(40, 0, 40, 80),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Die Gerätegruppe konnte nicht geladen werden.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15, color: AppColors.textSoft),
+              ),
+              const SizedBox(height: 12),
+              CupertinoButton.filled(onPressed: onRetry, child: const Text('Erneut laden')),
+            ],
+          ),
+        ),
+      );
+    }
+    final list = members;
+    if (list == null) return const Center(child: CupertinoActivityIndicator(radius: 14));
+
+    return ListView(
+      padding: const EdgeInsets.only(top: 24),
+      children: [
+        GroupedSection(
+          header: list.length == 1 ? '1 Mitglied' : '${list.length} Mitglieder',
+          footer: 'Zum Entfernen eine Person nach links wischen.',
+          dividerIndent: 70,
+          children: [for (final member in list) _memberRow(member)],
+        ),
+        GroupedSection(
+          footer: 'Übergib das Gerät, wenn es künftig jemand anderem gehören soll.',
+          children: [
+            GroupedActionRow(
+              icon: CupertinoIcons.person_badge_plus,
+              title: 'Mitglied hinzufügen',
+              onTap: busy ? null : onAdd,
+            ),
+            GroupedActionRow(
+              icon: CupertinoIcons.arrow_right_arrow_left,
+              title: 'Gerät übergeben',
+              onTap: busy ? null : onTransfer,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _memberRow(GroupMember member) {
+    final row = GroupedRow(
+      leading: ProfileAvatar(name: member.name, imageUrl: member.imageUrl ?? '', size: 40),
+      title: member.name,
+      value: member.isOwner ? 'Besitzer:in' : (member.isCurrentUser ? 'Du' : null),
+    );
+    // die Besitzerin oder der Besitzer und man selbst lassen sich nicht entfernen
+    if (member.isOwner || member.isCurrentUser) return row;
+    return Dismissible(
+      key: ValueKey(member.id),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => onRemove(member),
+      background: Container(
+        color: AppColors.error,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        child: const Text('Entfernen', style: TextStyle(color: AppColors.onPrimary, fontSize: 17)),
+      ),
+      child: ColoredBox(color: AppColors.surface, child: row),
+    );
   }
 }
