@@ -87,6 +87,8 @@ export class StableMapComponent implements AfterViewInit, OnDestroy {
   private fittedFor = '';
   private lastSelectedKey: string | null = null;
   private destroyed = false;
+  /** Cancels the lookups that have not started yet when the map is closed */
+  private readonly abort = new AbortController();
   private readonly onKeydown = (event: KeyboardEvent) => {
     if (event.key !== 'Escape') return;
     if (this.selectedKey()) this.selected.emit(null);
@@ -140,6 +142,7 @@ export class StableMapComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.abort.abort();
     this.document.removeEventListener('keydown', this.onKeydown);
     if (this.isFullscreen()) this.setFullscreen(false);
     this.resizeObserver?.disconnect();
@@ -205,7 +208,7 @@ export class StableMapComponent implements AfterViewInit, OnDestroy {
   private async locateAll(stables: Stable[], home: string | null): Promise<void> {
     this.locating.set(true);
     if (home) {
-      const position = await this.stableService.locate(home);
+      const position = await this.stableService.locate(home, { priority: true, signal: this.abort.signal });
       if (this.destroyed) return;
       this.homePosition.set(position);
     } else {
@@ -213,7 +216,7 @@ export class StableMapComponent implements AfterViewInit, OnDestroy {
     }
     const missing: string[] = [];
     for (const stable of stables) {
-      const position = await this.stableService.locate(stable.address);
+      const position = await this.stableService.locate(stable.address, { signal: this.abort.signal });
       if (this.destroyed) return;
       if (position) {
         this.positions.update(positions => new Map(positions).set(stable.key, position));

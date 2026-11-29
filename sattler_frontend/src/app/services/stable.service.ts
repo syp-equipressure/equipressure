@@ -42,6 +42,20 @@ export interface LatLng {
   lng: number;
 }
 
+export interface LocateOptions {
+  /** Look up before everything else that is waiting (e.g. the map the user is looking at right now) */
+  priority?: boolean;
+  /** Skip the lookup if it has not started yet when this is aborted (e.g. the page was left) */
+  signal?: AbortSignal;
+}
+
+interface GeocodeTask {
+  key: string;
+  address: string;
+  signal?: AbortSignal;
+  resolve: (position: LatLng | null) => void;
+}
+
 const GEOCODE_CACHE_KEY = 'equipressure-sattler-geocode-v1';
 /** Nominatim allows at most one request per second */
 const GEOCODE_DELAY_MS = 1100;
@@ -54,7 +68,12 @@ export class StableService {
   private readonly personContext = inject(BackendPersonContextService);
 
   private readonly geocodeCache = new Map<string, LatLng | null>(this.readGeocodeCache());
-  private geocodeQueue: Promise<unknown> = Promise.resolve();
+  /** Lookups that are waiting for their turn (Nominatim: one request per second) */
+  private readonly geocodeQueue: GeocodeTask[] = [];
+  /** Running or waiting lookup per address, so the same address is never looked up twice at once */
+  private readonly geocodeInFlight = new Map<string, Promise<LatLng | null>>();
+  private geocodeWorkerRunning = false;
+  private lastRequestAt = 0;
 
   /** Loads the customers of the saddler with their horses (backend or local demo data). */
   loadCustomerHorses(): Observable<CustomerHorses[]> {
@@ -80,6 +99,16 @@ export class StableService {
     return this.loadCustomerHorses().pipe(map(groupStables));
   }
 
+  /** Only the stables of one customer (one request for the horses instead of loading the whole customer list). */
+  loadStablesOfCustomer(customerId: string): Observable<Stable[]> {
+    const horses = this.personContext.personId()
+      ? this.api.getHorses(customerId).pipe(catchError(() => of([] as Horse[])))
+      : of(this.data.getHorsesOf(customerId));
+    // only the id of the customer matters for grouping, the name is not shown on the small map
+    const customer: Customer = { id: customerId, firstName: '', lastName: '', heightCm: 0, weightKg: 0, horseIds: [] };
+    return horses.pipe(map(list => groupStables([{ customer, horses: list }])));
+  }
+
   /** Address of the logged-in saddler (the workshop), shown with a house on the map. */
   loadOwnAddress(): Observable<string | null> {
     const personId = this.personContext.personId();
@@ -94,38 +123,79 @@ export class StableService {
    * Position of an address on the map. Uses OpenStreetMap (Nominatim) and keeps the result in the local storage,
    * so every address is only looked up once. If the street is unknown to OpenStreetMap the middle of the PLZ is used.
    */
-  locate(address: string): Promise<LatLng | null> {
+  locate(address: string, options: LocateOptions = {}): Promise<LatLng | null> {
     const key = stableKey(address);
     if (this.geocodeCache.has(key)) {
       return Promise.resolve(this.geocodeCache.get(key) ?? null);
     }
-    const result = this.geocodeQueue.then(async () => {
-      if (this.geocodeCache.has(key)) return this.geocodeCache.get(key) ?? null;
-      const parts = splitStableAddress(address);
-      let position: LatLng | null = null;
-      try {
-        if (parts.street) {
-          position = await this.searchNominatim({ street: parts.street, postalcode: parts.postalCode, city: parts.city });
-          if (!position) await delay(GEOCODE_DELAY_MS);
-        }
-        if (!position && (parts.postalCode || parts.city)) {
-          position = await this.searchNominatim({ postalcode: parts.postalCode, city: parts.city });
-        }
-      } catch {
-        // offline or blocked: try again next time, do not cache
-        await delay(GEOCODE_DELAY_MS);
-        return null;
-      }
-      this.geocodeCache.set(key, position);
-      this.writeGeocodeCache();
-      await delay(GEOCODE_DELAY_MS);
-      return position;
-    });
-    this.geocodeQueue = result.catch(() => null);
+    const running = this.geocodeInFlight.get(key);
+    if (running) {
+      const waiting = this.geocodeQueue.find(task => task.key === key);
+      // someone else needs it now, so it must not be skipped when the first caller leaves
+      if (waiting && waiting.signal !== options.signal) waiting.signal = undefined;
+      // a priority request moves it to the front of the queue
+      if (options.priority) this.moveToFront(key);
+      return running;
+    }
+    const result = new Promise<LatLng | null>(resolve => {
+      const task: GeocodeTask = { key, address, signal: options.signal, resolve };
+      if (options.priority) this.geocodeQueue.unshift(task);
+      else this.geocodeQueue.push(task);
+    }).finally(() => this.geocodeInFlight.delete(key));
+    this.geocodeInFlight.set(key, result);
+    void this.runGeocodeWorker();
     return result;
   }
 
+  private moveToFront(key: string): void {
+    const index = this.geocodeQueue.findIndex(task => task.key === key);
+    if (index > 0) this.geocodeQueue.unshift(...this.geocodeQueue.splice(index, 1));
+  }
+
+  /** Works through the queue one lookup after another, with at least one second between two requests. */
+  private async runGeocodeWorker(): Promise<void> {
+    if (this.geocodeWorkerRunning) return;
+    this.geocodeWorkerRunning = true;
+    try {
+      let task: GeocodeTask | undefined;
+      while ((task = this.geocodeQueue.shift())) {
+        // e.g. the map was closed: not needed any more, no request
+        if (task.signal?.aborted) {
+          task.resolve(null);
+          continue;
+        }
+        task.resolve(await this.geocode(task.key, task.address));
+      }
+    } finally {
+      this.geocodeWorkerRunning = false;
+    }
+  }
+
+  private async geocode(key: string, address: string): Promise<LatLng | null> {
+    if (this.geocodeCache.has(key)) return this.geocodeCache.get(key) ?? null;
+    const parts = splitStableAddress(address);
+    let position: LatLng | null = null;
+    try {
+      if (parts.street) {
+        position = await this.searchNominatim({ street: parts.street, postalcode: parts.postalCode, city: parts.city });
+      }
+      if (!position && (parts.postalCode || parts.city)) {
+        position = await this.searchNominatim({ postalcode: parts.postalCode, city: parts.city });
+      }
+    } catch {
+      // offline or blocked: try again next time, do not cache
+      return null;
+    }
+    this.geocodeCache.set(key, position);
+    this.writeGeocodeCache();
+    return position;
+  }
+
   private async searchNominatim(query: Record<string, string>): Promise<LatLng | null> {
+    // only wait if the last request was less than a second ago, never after the last one
+    const wait = this.lastRequestAt + GEOCODE_DELAY_MS - Date.now();
+    if (wait > 0) await delay(wait);
+    this.lastRequestAt = Date.now();
     const params = new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'at,de', ...query });
     for (const [key, value] of [...params.entries()]) if (!value) params.delete(key);
     const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {

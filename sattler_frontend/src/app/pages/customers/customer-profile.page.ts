@@ -43,12 +43,8 @@ export class CustomerProfilePage {
   readonly fullName = fullName;
 
   private readonly stableService = inject(StableService);
-  private readonly allStables = signal<Stable[] | null>(null);
   /** Die Ställe, in denen dieser Kunde Pferde hat (für den Kartenausschnitt). */
-  readonly customerStables = computed<Stable[]>(() => {
-    const id = this.customerId();
-    return (this.allStables() ?? []).filter(stable => stable.customers.some(entry => entry.customer.id === id));
-  });
+  readonly customerStables = signal<Stable[]>([]);
   /** Bei genau einem Stall öffnet der Kartenausschnitt die große Karte gleich mit diesem Stall. */
   readonly mapQueryParams = computed(() => {
     const stables = this.customerStables();
@@ -56,12 +52,13 @@ export class CustomerProfilePage {
   });
 
   constructor() {
+    // nur die Pferde dieses Kunden laden, nicht die ganze Kundschaft
     effect(onCleanup => {
-      this.customerId();
-      this.allStables.set(null);
-      const subscription = this.stableService.loadStables().subscribe({
-        next: stables => this.allStables.set(stables),
-        error: () => this.allStables.set([]),
+      const id = this.customerId();
+      this.customerStables.set([]);
+      const subscription = this.stableService.loadStablesOfCustomer(id).subscribe({
+        next: stables => this.customerStables.set(stables),
+        error: () => this.customerStables.set([]),
       });
       onCleanup(() => subscription.unsubscribe());
     });

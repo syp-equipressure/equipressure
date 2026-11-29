@@ -50,7 +50,7 @@ export class StableMiniMapComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       const stables = this.stables();
       this.state.set('loading');
-      Promise.all(stables.map(async stable => ({ stable, position: await this.stableService.locate(stable.address) })))
+      Promise.all(stables.map(async stable => ({ stable, position: await this.stableService.locate(stable.address, { priority: true }) })))
         .then(results => {
           const found = results.filter((entry): entry is { stable: Stable; position: LatLng } => !!entry.position);
           this.located.set(found);
@@ -98,7 +98,7 @@ export class StableMiniMapComponent implements AfterViewInit, OnDestroy {
     this.markers.forEach(marker => marker.remove());
     this.markers = located.map(({ stable, position }) =>
       L.marker([position.lat, position.lng], {
-        icon: stableIcon(stable.customers.length, true),
+        icon: stableIcon(null, true),
         interactive: false,
         keyboard: false,
       }).addTo(map));
