@@ -6,7 +6,6 @@ import 'package:reiterappfrontend/screens/horses/horse_history_measurement.dart'
 import 'package:reiterappfrontend/screens/horses/horse_profil_screen.dart';
 import 'package:reiterappfrontend/screens/horses/horses_screen.dart';
 import 'package:reiterappfrontend/services/measurement_service.dart';
-import 'package:reiterappfrontend/widgets/app_bar.dart';
 import 'package:reiterappfrontend/widgets/date_range_filter_chip.dart';
 import 'package:reiterappfrontend/widgets/dropdown_filter.dart';
 import 'package:reiterappfrontend/widgets/measurement_card.dart';
@@ -203,44 +202,35 @@ class _HorseHistoryScreenState extends State<HorseHistoryScreen> {
       },
       child: Scaffold(
       backgroundColor: AppColors.bgPanel,
-      appBar: const CustomAppBar(title: 'EquiPressure', showBack: false),
+      // dieselbe weiße Leiste mit Titel wie auf den anderen Unterseiten
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Zurück',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _backToHorse,
+        ),
+        // ohne Linie, die Filter darunter gehören noch zur Kopfzeile
+        shape: const Border(),
+        title: Column(
+          children: [
+            Text('Historie von ${widget.horse.name}', maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              filteredMeasurements.length == 1 ? '1 Messung' : '${filteredMeasurements.length} Messungen',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.textSoft),
+            ),
+          ],
+        ),
+      ),
       body: Column(
         children: [
-          // Header mit Zurück-Button und Titel
+          // Filter Chips, zusammen mit der Leiste oben eine weiße Kopfzeile
           Container(
-            color: AppColors.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: AppColors.textStrong),
-                  onPressed: _backToHorse,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${widget.horse.name}\'s Historie',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${filteredMeasurements.length} Messungen',
-                  style: TextStyle(fontSize: 14, color: AppColors.textSoft),
-                ),
-              ],
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(bottom: BorderSide(color: AppColors.borderSoft)),
             ),
-          ),
-
-          // Filter Chips
-          Container(
-            color: AppColors.surface,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
             // scrollbar, weil ein gewählter Zeitraum auf schmalen Geräten sonst überläuft
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,

@@ -797,11 +797,12 @@ class _MeasurementDetailScreenState extends State<MeasurementDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgPanel,
+      appBar: _buildAppBar(),
       body: SafeArea(
+        top: false,
         child: SingleChildScrollView(
           child: Column(
             children: [
-              _buildHeader(),
               _buildFilterSection(),
               _buildHeatmap(),
               if (_isProfiMode) _buildPlaybar(),
@@ -813,49 +814,43 @@ class _MeasurementDetailScreenState extends State<MeasurementDetailScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      color: AppColors.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.textStrong),
-            onPressed: () {
-              // Navigate back to Horse History
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) => HorseHistoryScreen(horse: widget.horse),
-                ),
-                (route) => false,
-              );
-            },
-          ),
-          Expanded(
-            child: Text(
-              'Messung vom ${_formatDate(_measurement.date)}',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textStrong,
-              ),
+  /// Dieselbe weiße Leiste mit Titel wie auf den anderen Unterseiten
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      leading: IconButton(
+        tooltip: 'Zurück',
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () {
+          // zurück zur Historie des Pferdes
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => HorseHistoryScreen(horse: widget.horse),
             ),
-          ),
-          IconButton(
-            tooltip: 'An Sattler*in senden',
-            icon: const Icon(Icons.send_outlined, color: AppColors.textStrong),
-            onPressed: () => shareWithSaddler(
-              context,
-              title: 'Messung senden an',
-              share: (contactId) => ChatService().shareMeasurement(contactId, _measurement.id),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.download, color: AppColors.textStrong),
-            onPressed: _generateAndSharePdf,
-          ),
-        ],
+            (route) => false,
+          );
+        },
       ),
+      // ohne Linie, wenn die Filter darunter noch zur Kopfzeile gehören
+      shape: _recordedSections.isEmpty ? null : const Border(),
+      title: Text('Messung vom ${_formatDate(_measurement.date)}'),
+      actions: [
+        IconButton(
+          tooltip: 'An Sattler*in senden',
+          icon: const Icon(Icons.send_outlined),
+          onPressed: () => shareWithSaddler(
+            context,
+            title: 'Messung senden an',
+            share: (contactId) =>
+                ChatService().shareMeasurement(contactId, _measurement.id),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Als PDF teilen',
+          icon: const Icon(Icons.download),
+          onPressed: _generateAndSharePdf,
+        ),
+        const SizedBox(width: 4),
+      ],
     );
   }
 

@@ -50,14 +50,8 @@ class _NewPersonScreenState extends State<NewPersonScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.textStrong),
           onPressed: () => Navigator.pop(context, widget.existingRider),
         ),
-        title: Text(
-          _isEditing ? 'Reiter bearbeiten' : 'Neuen Reiter anlegen',
-          style: const TextStyle(
-            color: AppColors.textStrong,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        // Titel im Stil aller Unterseiten (siehe AppTheme)
+        title: Text(_isEditing ? 'Reiter bearbeiten' : 'Neuen Reiter anlegen'),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -119,7 +113,7 @@ class _NewPersonScreenState extends State<NewPersonScreen> {
                             height: 50,
                             child: TextButton.icon(
                               onPressed: _delete,
-                              style: TextButton.styleFrom(foregroundColor: Colors.red),
+                              style: TextButton.styleFrom(foregroundColor: AppColors.error),
                               icon: const Icon(Icons.delete_outline, size: 20),
                               label: const Text('Reiter löschen'),
                             ),
@@ -261,7 +255,7 @@ class _NewPersonScreenState extends State<NewPersonScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Endgültig löschen'),
           ),
         ],

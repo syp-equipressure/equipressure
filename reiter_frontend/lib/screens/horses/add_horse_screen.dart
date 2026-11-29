@@ -392,16 +392,8 @@ class _AddHorseScreenState extends State<AddHorseScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.textStrong),
           onPressed: widget.onCancel,
         ),
-        title: Text(
-          isEditMode ? 'Pferd bearbeiten' : 'Neues Pferd anlegen',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textStrong,
-          ),
-        ),
-        centerTitle: false,
+        // Titel im Stil aller Unterseiten (siehe AppTheme)
+        title: Text(isEditMode ? 'Pferd bearbeiten' : 'Neues Pferd anlegen'),
         actions: isEditMode && widget.onDelete != null
             ? [
                 IconButton(

@@ -8,7 +8,6 @@ import 'package:reiterappfrontend/screens/horses/horse_history_measurement.dart'
 import 'package:reiterappfrontend/screens/measurement/live_measurement_screen.dart';
 import 'package:reiterappfrontend/models/device.dart';
 import 'package:reiterappfrontend/services/measurement_service.dart';
-import 'package:reiterappfrontend/widgets/app_bar.dart';
 import 'package:intl/intl.dart';
 
 class MeasurementInputScreen extends StatefulWidget {
@@ -75,37 +74,13 @@ class _MeasurementInputScreenState extends State<MeasurementInputScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const CustomAppBar(title: 'EquiPressure'),
+      // dieselbe weiße Leiste mit Titel und Zurück-Pfeil wie auf den anderen Unterseiten
+      appBar: AppBar(title: Text('Messung von ${widget.horse.name}')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Messung von ${widget.horse.name}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
             // Measurement sections
             ...sections.asMap().entries.map((entry) {
               return Column(

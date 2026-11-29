@@ -1,4 +1,5 @@
 import 'package:reiterappfrontend/theme/app_colors.dart';
+import 'package:reiterappfrontend/theme/app_text_styles.dart';
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
@@ -329,14 +330,7 @@ class _LiveMeasurementScreenState extends State<LiveMeasurementScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 24),
-                    const Text(
-                      'Live-Messung',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textStrong,
-                      ),
-                    ),
+                    const Text('Live-Messung', style: AppTextStyles.pageTitle),
                     const SizedBox(height: 8),
                     _buildSourceHint(),
                     const SizedBox(height: 16),

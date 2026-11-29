@@ -468,10 +468,9 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   PreferredSizeWidget _buildAppBar() {
+    // feine Linie unten wie bei allen Leisten der App, Name und Bild links wie in Chat-Apps üblich
     return AppBar(
-      backgroundColor: AppColors.surface,
-      elevation: 1,
-      shadowColor: AppColors.shadow(0.1),
+      centerTitle: false,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back, color: AppColors.textStrong),
         onPressed: () => Navigator.pop(context),

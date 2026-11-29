@@ -89,14 +89,8 @@ class _NewSaddleScreenState extends State<NewSaddleScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.textStrong),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          _isEditing ? 'Sattel bearbeiten' : 'Neuen Sattel anlegen',
-          style: const TextStyle(
-            color: AppColors.textStrong,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        // Titel im Stil aller Unterseiten (siehe AppTheme)
+        title: Text(_isEditing ? 'Sattel bearbeiten' : 'Neuen Sattel anlegen'),
         actions: [
           if (_isEditing)
             IconButton(
