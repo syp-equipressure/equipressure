@@ -1,5 +1,6 @@
 import 'package:reiterappfrontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:reiterappfrontend/widgets/app_select.dart';
 import 'package:reiterappfrontend/models/horse.dart';
 import 'package:reiterappfrontend/models/person.dart';
 import 'package:reiterappfrontend/models/saddle.dart';
@@ -352,6 +353,7 @@ class _MeasurementInputScreenState extends State<MeasurementInputScreen> {
         ),
         const SizedBox(height: 8),
         _buildDropdown(
+          label: 'Gangart',
           value: section.gait,
           items: ['Schritt', 'Trab', 'Galopp', 'Sonstiges'],
           onChanged: (value) {
@@ -406,6 +408,7 @@ class _MeasurementInputScreenState extends State<MeasurementInputScreen> {
         ),
         const SizedBox(height: 8),
         _buildDropdown(
+          label: 'Hand',
           value: section.hand,
           items: ['Links', 'Rechts'],
           onChanged: (value) {
@@ -444,31 +447,19 @@ class _MeasurementInputScreenState extends State<MeasurementInputScreen> {
     );
   }
 
+  /// Auswahlfeld wie überall in der App, die Liste öffnet sich von unten
   Widget _buildDropdown({
+    required String label,
     required String value,
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          isExpanded: true,
-          icon: Icon(Icons.expand_more, color: AppColors.textSoft),
-          items: items.map((String item) {
-            return DropdownMenuItem<String>(
-              value: item,
-              child: Text(item),
-            );
-          }).toList(),
-          onChanged: onChanged,
-        ),
-      ),
+    return SelectField<String>(
+      label: label,
+      showLabel: false,
+      value: value,
+      options: [for (final item in items) SelectOption(value: item, label: item)],
+      onChanged: onChanged,
     );
   }
 

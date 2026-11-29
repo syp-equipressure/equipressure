@@ -3,6 +3,7 @@ import 'package:reiterappfrontend/widgets/bottom_nav.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:reiterappfrontend/widgets/app_select.dart';
 import 'package:reiterappfrontend/widgets/person_avatar.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cancellable_tile_provider/flutter_map_cancellable_tile_provider.dart';
@@ -653,32 +654,42 @@ class _FindSaddlerState extends State<FindSaddler> {
                       ),
                     )
                   else
-                    DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        isDense: true,
-                        value: _referenceHorse?.id,
-                        icon: Icon(Icons.arrow_drop_down, color: AppColors.textSoft),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textStrong,
-                        ),
-                        items: horsesWithStable.map((h) {
-                          return DropdownMenuItem<String>(
-                            value: h.id,
+                    // öffnet dieselbe Auswahl von unten wie alle Auswahlfelder der App
+                    InkWell(
+                      borderRadius: BorderRadius.circular(6),
+                      onTap: () async {
+                        final picked = await showSelectSheet<Horse>(
+                          context,
+                          title: 'Entfernung ab',
+                          selected: _referenceHorse,
+                          isSame: (a, b) => a.id == b.id,
+                          options: [
+                            for (final h in horsesWithStable)
+                              SelectOption(value: h, label: h.name, subtitle: h.stableCity),
+                          ],
+                        );
+                        if (picked != null) _setReferenceHorse(picked.value);
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
                             child: Text(
-                              h.stableCity != null
-                                  ? '${h.name} · ${h.stableCity}'
-                                  : h.name,
+                              _referenceHorse == null
+                                  ? 'Pferd wählen'
+                                  : _referenceHorse!.stableCity != null
+                                      ? '${_referenceHorse!.name} · ${_referenceHorse!.stableCity}'
+                                      : _referenceHorse!.name,
                               overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textStrong,
+                              ),
                             ),
-                          );
-                        }).toList(),
-                        onChanged: (id) {
-                          if (id == null) return;
-                          final picked = horsesWithStable.firstWhere((h) => h.id == id);
-                          _setReferenceHorse(picked);
-                        },
+                          ),
+                          const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: AppColors.textSoft),
+                        ],
                       ),
                     ),
                 ],

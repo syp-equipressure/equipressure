@@ -18,6 +18,7 @@ import 'package:reiterappfrontend/models/measurement.dart';
 import 'package:reiterappfrontend/models/horse.dart';
 import 'package:reiterappfrontend/services/chat_service.dart';
 import 'package:reiterappfrontend/services/measurement_service.dart';
+import 'package:reiterappfrontend/widgets/app_select.dart';
 import 'package:reiterappfrontend/widgets/share_with_saddler_sheet.dart';
 
 class MeasurementDetailScreen extends StatefulWidget {
@@ -44,7 +45,6 @@ class _MeasurementDetailScreenState extends State<MeasurementDetailScreen> {
   static const Color _accentLight = AppColors.purple100;
   static const Color _textSecondary = AppColors.textMuted;
 
-  bool showFilters = true;
 
   // Filter state (wie im Sattler-Frontend: Gangart, Hand und Ansicht)
   String? _selectedGait;
@@ -854,170 +854,80 @@ class _MeasurementDetailScreenState extends State<MeasurementDetailScreen> {
     );
   }
 
+  /// Filter als Chips wie in der Historie: antippen öffnet die Auswahl von unten
   Widget _buildFilterSection() {
     if (_recordedSections.isEmpty) return const SizedBox.shrink();
+    final filtered = _selectedGait != null ||
+        _selectedHand != null ||
+        _view != _PressureView.average;
 
     return Container(
-      color: AppColors.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.borderSoft)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          InkWell(
-            onTap: () => setState(() => showFilters = !showFilters),
-            child: Row(
-              children: [
-                const Text(
-                  'Filtern',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textMuted,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  showFilters ? Icons.arrow_drop_down : Icons.arrow_right,
-                  size: 20,
-                  color: AppColors.textMuted,
-                ),
-              ],
-            ),
+          FilterSelectChip<String>(
+            label: 'Gangart',
+            value: _selectedGait,
+            allLabel: 'Alle Gangarten',
+            options: [
+              for (final gait in _gaitOptions)
+                SelectOption(value: gait, label: gait),
+            ],
+            onChanged: _onSelectGait,
           ),
-          if (showFilters) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildSelect<String?>(
-                    label: 'Gangart',
-                    value: _selectedGait,
-                    items: [
-                      const DropdownMenuItem(
-                        value: null,
-                        child: Text('Alle Gangarten'),
-                      ),
-                      ..._gaitOptions.map(
-                        (gait) =>
-                            DropdownMenuItem(value: gait, child: Text(gait)),
-                      ),
-                    ],
-                    onChanged: _onSelectGait,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildSelect<String?>(
-                    label: 'Hand',
-                    value: _selectedHand,
-                    items: [
-                      const DropdownMenuItem(
-                        value: null,
-                        child: Text('Alle Hände'),
-                      ),
-                      ..._handOptions.map(
-                        (hand) =>
-                            DropdownMenuItem(value: hand, child: Text(hand)),
-                      ),
-                    ],
-                    onChanged: _onSelectHand,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildSelect<_PressureView>(
-                    label: 'Ansicht',
-                    value: _view,
-                    items: [
-                      const DropdownMenuItem(
-                        value: _PressureView.average,
-                        child: Text('Durchschnitt'),
-                      ),
-                      const DropdownMenuItem(
-                        value: _PressureView.maximum,
-                        child: Text('Maximum'),
-                      ),
-                      DropdownMenuItem(
-                        value: _PressureView.pro,
-                        enabled: _isProAvailable,
-                        child: Text(
-                          'Profi',
-                          style: TextStyle(
-                            color: _isProAvailable ? null : AppColors.textMuted,
-                          ),
-                        ),
-                      ),
-                    ],
-                    onChanged: (view) {
-                      if (view != null) _onSelectView(view);
-                    },
-                  ),
-                ),
-              ],
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _onResetFilters,
-                style: TextButton.styleFrom(foregroundColor: _accent),
-                child: const Text('Filter zurücksetzen'),
+          FilterSelectChip<String>(
+            label: 'Hand',
+            value: _selectedHand,
+            allLabel: 'Beide Hände',
+            options: [
+              for (final hand in _handOptions)
+                SelectOption(value: hand, label: hand),
+            ],
+            onChanged: _onSelectHand,
+          ),
+          // eine Ansicht ist immer gewählt, daher ohne "Alle"
+          FilterSelectChip<_PressureView>(
+            label: 'Ansicht',
+            value: _view,
+            allLabel: null,
+            options: [
+              const SelectOption(
+                value: _PressureView.average,
+                label: 'Durchschnitt',
               ),
+              const SelectOption(
+                value: _PressureView.maximum,
+                label: 'Maximum',
+              ),
+              SelectOption(
+                value: _PressureView.pro,
+                label: 'Profi',
+                enabled: _isProAvailable,
+                subtitle: _isProAvailable
+                    ? 'Die Messung als Ablauf abspielen'
+                    : 'Wähle zuerst Gangart und Hand',
+              ),
+            ],
+            onChanged: (view) {
+              if (view != null) _onSelectView(view);
+            },
+          ),
+          if (filtered)
+            TextButton(
+              onPressed: _onResetFilters,
+              style: TextButton.styleFrom(foregroundColor: _accent),
+              child: const Text('Zurücksetzen'),
             ),
-          ],
         ],
       ),
-    );
-  }
-
-  Widget _buildSelect<T>({
-    required String label,
-    required T value,
-    required List<DropdownMenuItem<T>> items,
-    required ValueChanged<T?> onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: _textSecondary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Container(
-          padding: const EdgeInsets.only(left: 10, right: 4),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
-              value: value,
-              isExpanded: true,
-              icon: Icon(Icons.expand_more, color: AppColors.textSoft, size: 20),
-              style: const TextStyle(fontSize: 13, color: AppColors.textStrong),
-              items: items,
-              // nebeneinander ist wenig Platz: die Auswahl bei Bedarf mit … abkürzen
-              selectedItemBuilder: (_) => items
-                  .map(
-                    (item) => Align(
-                      alignment: Alignment.centerLeft,
-                      child: DefaultTextStyle.merge(
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        child: item.child,
-                      ),
-                    ),
-                  )
-                  .toList(),
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ],
     );
   }
 

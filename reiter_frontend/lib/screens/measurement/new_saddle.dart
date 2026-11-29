@@ -1,6 +1,7 @@
 // File: lib/screens/new_saddle_screen.dart
 import 'package:reiterappfrontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:reiterappfrontend/widgets/app_select.dart';
 import 'package:reiterappfrontend/models/saddle.dart';
 import 'package:reiterappfrontend/models/horse.dart';
 import 'package:reiterappfrontend/services/saddle_service.dart';
@@ -207,39 +208,16 @@ class _NewSaddleScreenState extends State<NewSaddleScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: _selectedHorse?.id,
-              isExpanded: true,
-              icon: Icon(Icons.expand_more, color: AppColors.textSoft),
-              hint: Text(
-                'Pferd auswählen',
-                style: TextStyle(color: AppColors.textMuted),
-              ),
-              items: _horses.map((Horse horse) {
-                return DropdownMenuItem<String>(
-                  value: horse.id,
-                  child: Text(horse.name, overflow: TextOverflow.ellipsis),
-                );
-              }).toList(),
-              // das Pferd eines bestehenden Sattels kann nicht geändert werden
-              onChanged: _isEditing
-                  ? null
-                  : (String? newValue) {
-                      if (newValue != null) {
-                        setState(() {
-                          _selectedHorse = _horses.firstWhere((h) => h.id == newValue);
-                        });
-                      }
-                    },
-            ),
-          ),
+        SelectField<Horse>(
+          label: 'Pferd',
+          showLabel: false,
+          placeholder: 'Pferd auswählen',
+          value: _selectedHorse,
+          isSame: (a, b) => a.id == b.id,
+          options: [for (final horse in _horses) SelectOption(value: horse, label: horse.name)],
+          // das Pferd eines bestehenden Sattels kann nicht geändert werden
+          enabled: !_isEditing,
+          onChanged: (horse) => setState(() => _selectedHorse = horse),
         ),
       ],
     );
@@ -257,36 +235,14 @@ class _NewSaddleScreenState extends State<NewSaddleScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<int>(
-              value: _selectedCategory?.id,
-              isExpanded: true,
-              icon: Icon(Icons.expand_more, color: AppColors.textSoft),
-              hint: Text(
-                'Kategorie auswählen',
-                style: TextStyle(color: AppColors.textMuted),
-              ),
-              items: _categories.map((SaddleCategory category) {
-                return DropdownMenuItem<int>(
-                  value: category.id,
-                  child: Text(category.name),
-                );
-              }).toList(),
-              onChanged: (int? newValue) {
-                if (newValue != null) {
-                  setState(() {
-                    _selectedCategory = _categories.firstWhere((c) => c.id == newValue);
-                  });
-                }
-              },
-            ),
-          ),
+        SelectField<SaddleCategory>(
+          label: 'Kategorie',
+          showLabel: false,
+          placeholder: 'Kategorie auswählen',
+          value: _selectedCategory,
+          isSame: (a, b) => a.id == b.id,
+          options: [for (final category in _categories) SelectOption(value: category, label: category.name)],
+          onChanged: (category) => setState(() => _selectedCategory = category),
         ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:reiterappfrontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:reiterappfrontend/widgets/app_select.dart';
 import '../models/horse.dart';
 import '../models/measurement.dart';
 import '../services/measurement_service.dart';
@@ -87,22 +88,13 @@ class _MeasurementSelectionDialogState
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: DropdownButtonFormField<Horse>(
-                initialValue: _horse,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Pferd',
-                  border: OutlineInputBorder(),
-                ),
-                items: widget.horses
-                    .map((horse) => DropdownMenuItem(
-                          value: horse,
-                          child: Text(horse.name, overflow: TextOverflow.ellipsis),
-                        ))
-                    .toList(),
-                onChanged: (horse) {
-                  if (horse != null) _selectHorse(horse);
-                },
+              child: SelectField<Horse>(
+                label: 'Pferd',
+                placeholder: 'Pferd auswählen',
+                value: _horse,
+                isSame: (a, b) => a.id == b.id,
+                options: [for (final horse in widget.horses) SelectOption(value: horse, label: horse.name)],
+                onChanged: _selectHorse,
               ),
             ),
             const Divider(height: 1),
