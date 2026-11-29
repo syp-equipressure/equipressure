@@ -324,7 +324,7 @@ class _ConnectionStatusRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            const Text('Status', style: groupedBodyStyle),
+            const Text('Status', style: groupedLabelStyle),
             const Spacer(),
             Container(
               width: 8,
@@ -332,7 +332,7 @@ class _ConnectionStatusRow extends StatelessWidget {
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 8),
-            Text(label, style: groupedValueStyle),
+            Text(label, style: groupedDataStyle),
           ],
         ),
       ),

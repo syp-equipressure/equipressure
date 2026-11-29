@@ -195,6 +195,7 @@ class _EditPersonalDataScreenState extends State<EditPersonalDataScreen> {
                 GroupedTextFieldRow(label: 'Nachname', controller: _lastName, validator: _required),
                 GroupedRow(
                   title: 'Geburtstag',
+                  isField: true,
                   value: _birthDate.text.isEmpty ? 'Auswählen' : _birthDate.text,
                   showChevron: false,
                   onTap: _saving ? null : _pickBirthDate,
