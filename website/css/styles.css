@@ -198,8 +198,8 @@ html { scrollbar-color: var(--line-strong) transparent; }
 
 /* Satteldecke (Skizze als Platzhalter bis zum Prototyp) */
 .device { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); align-items: center; }
-.device__media { justify-self: center; width: min(100%, 560px, calc((var(--screen-h) - 2 * var(--screen-pad) - 40px) * 1.18)); }
-.device__media img { width: 100%; }
+.device__media { justify-self: center; width: min(100%, 620px, calc((var(--screen-h) - 2 * var(--screen-pad) - 40px) * 1.32)); }
+.device__media img { width: 100%; border-radius: var(--radius-lg); }
 .device__media figcaption { margin-top: 8px; color: var(--muted); font-size: var(--fs-tiny); text-align: center; }
 .device .lead { margin-top: clamp(12px, 2svh, 20px); }
 .device .facts { margin-top: clamp(20px, 4svh, 32px); }
