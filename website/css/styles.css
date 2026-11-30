@@ -145,6 +145,8 @@ html { scrollbar-color: var(--line-strong) transparent; }
   min-height: var(--screen-h);
   padding-block: var(--screen-pad);
 }
+/* Oben ausrichten, wenn der Inhalt beim Aufklappen wächst: sonst wird neu zentriert und alles springt nach oben */
+.screen--top { justify-content: flex-start; }
 .section--subtle { background: var(--bg-subtle); }
 .section__head { max-width: 44rem; }
 .section__head .lead { margin-top: clamp(12px, 2svh, 20px); }
@@ -269,7 +271,7 @@ html { scrollbar-color: var(--line-strong) transparent; }
 .faq__list summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(10px, 1.9svh, 18px) 0; color: var(--ink); font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; cursor: pointer; list-style: none; }
 .faq__list summary::-webkit-details-marker { display: none; }
 .faq__list summary .icon { color: var(--muted); transition: transform 0.25s var(--ease-out); }
-.faq__list details[open] summary .icon { transform: rotate(45deg); }
+.faq__list details[open]:not(.is-closing) summary .icon { transform: rotate(45deg); }
 .faq__list summary:hover { color: var(--accent-ink); }
 .faq__list p { padding-bottom: 18px; color: var(--muted); max-width: 38em; }
 

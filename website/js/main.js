@@ -29,6 +29,51 @@ const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY
 window.addEventListener('scroll', updateHeader, { passive: true });
 updateHeader();
 
+// ── FAQ: Antworten weich auf- und zuklappen ──
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('.faq__list details').forEach(details => {
+  const summary = details.querySelector('summary');
+  const answer = details.querySelector('p');
+  let running = null;
+
+  const animate = (from, to, opening) => {
+    running?.cancel();
+    details.classList.toggle('is-closing', !opening);
+    details.style.overflow = 'hidden';
+    const duration = opening ? 380 : 260;
+    running = details.animate(
+      { height: [`${from}px`, `${to}px`] },
+      { duration, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+    );
+    answer.animate(
+      { opacity: opening ? [0, 1] : [1, 0], transform: opening ? ['translateY(-6px)', 'none'] : ['none', 'translateY(-6px)'] },
+      { duration, easing: 'ease-out' }
+    );
+    running.onfinish = () => {
+      if (!opening) details.open = false;
+      details.classList.remove('is-closing');
+      details.style.overflow = '';
+      running = null;
+    };
+  };
+
+  summary.addEventListener('click', event => {
+    if (reduceMotion.matches) return;
+    event.preventDefault();
+    const from = details.offsetHeight;
+    const closing = details.open && !details.classList.contains('is-closing');
+    if (closing) {
+      const border = details.offsetHeight - details.clientHeight;
+      animate(from, summary.offsetHeight + border, false);
+    } else {
+      details.classList.remove('is-closing');
+      running?.cancel();
+      details.open = true;
+      animate(from, details.offsetHeight, true);
+    }
+  });
+});
+
 // ── Beispiel-Heatmap (Beispieldaten, keine echte Messung) ──
 // Druckwerte auf einem 64 × 64-Raster, 0 bis z (Basis 36). Vorne ist oben.
 // Werden ersetzt, sobald es echte Messbilder vom Prototyp gibt.
