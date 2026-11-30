@@ -23,7 +23,7 @@ npm start
 |Startseite: Hero, Problem, So sieht Druck aus, Reiter-App, Sattler-Web-App, Dreieck Reiter:in–Sattler:in, Preise kurz, Demo
 
 |`angebot.html`
-|Preise, Gemeinsam kaufen und Leihgerät, FAQ
+|Preise (Reiter:innen und Ställe, Sattler:innen), Leihgerät, FAQ
 
 |`kontakt.html`
 |Kontaktmöglichkeiten per E-Mail
@@ -48,7 +48,7 @@ npm start
 
 Jeder Abschnitt mit der Klasse `screen` ist genau so hoch wie der Bildschirm unter der Kopfzeile
 und muss mit seinem Inhalt hineinpassen. Geprüft auf 1920×1080, 1440×900, 1366×768, 1280×720
-und 390×844. Auf dem Handy werden zweispaltige Inhalte (Preise, Stall/Leihgerät) zur Wischreihe.
+und 390×844. Auf dem Handy werden zweispaltige Inhalte (Preise) zur Wischreihe.
 
 == Preise
 
