@@ -20,7 +20,7 @@ npm start
 |Datei |Inhalt
 
 |`index.html`
-|Startseite: Hero, Problem, So sieht Druck aus, Reiter-App, Sattler-Web-App, Dreieck Reiter:in–Sattler:in, Preise kurz, Demo
+|Startseite: Hero, Problem, Satteldecke, So wird Druck sichtbar, Reiter-App, Sattler-Web-App, Dreieck Reiter:in–Sattler:in, Preise kurz, Demo
 
 |`angebot.html`
 |Preise (Reiter:innen und Ställe, Sattler:innen), Leihgerät, FAQ
