@@ -193,6 +193,14 @@ html { scrollbar-color: var(--line-strong) transparent; }
 .mockmap__scale i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #0000ff, #00ff00 33.3%, #ffff00 66.6%, #ff0000); }
 .howto .lead { margin-top: clamp(12px, 2svh, 20px); }
 
+/* Satteldecke (Skizze als Platzhalter bis zum Prototyp) */
+.device { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); align-items: center; }
+.device__media { justify-self: center; width: min(100%, 560px, calc((var(--screen-h) - 2 * var(--screen-pad) - 40px) * 1.18)); }
+.device__media img { width: 100%; }
+.device__media figcaption { margin-top: 8px; color: var(--muted); font-size: var(--fs-tiny); text-align: center; }
+.device .lead { margin-top: clamp(12px, 2svh, 20px); }
+.device .facts { margin-top: clamp(20px, 4svh, 32px); }
+
 .steps { margin: clamp(20px, 4svh, 32px) 0 0; padding: 0; list-style: none; counter-reset: step; }
 .steps li { position: relative; padding: 0 0 clamp(16px, 3svh, 24px) 52px; counter-increment: step; }
 .steps li:last-child { padding-bottom: 0; }
@@ -247,13 +255,9 @@ html { scrollbar-color: var(--line-strong) transparent; }
 .price > .btn, .price > .text-link { margin-top: auto; align-self: flex-start; }
 .price > :is(.checks, .price__amount, .price__extras) + :is(.btn, .text-link) { margin-top: clamp(20px, 3.5svh, 32px); }
 .prices__note { margin-top: 20px; color: var(--muted); font-size: var(--fs-small); }
+.section__cta { margin-top: clamp(24px, 4svh, 36px); }
 
 /* ===== Gemeinsam kaufen, ausborgen ===== */
-.together { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 96px); margin-top: clamp(28px, 5svh, 56px); }
-.together__item { padding-top: clamp(20px, 3svh, 28px); border-top: 1px solid var(--line-strong); }
-.together__item p { margin-top: 12px; color: var(--muted); }
-.together__item .checks { font-size: var(--fs-small); }
-.together__item .btn { margin-top: clamp(20px, 3.5svh, 32px); }
 
 /* ===== FAQ ===== */
 .faq { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
@@ -326,12 +330,14 @@ html { scrollbar-color: var(--line-strong) transparent; }
 
 /* ===== Tablet und Handy: Spalten untereinander ===== */
 @media (max-width: 1000px) {
-  .hero__grid, .problem, .howto, .app, .faq, .contact { grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4svh, 40px); }
+  .hero__grid, .problem, .howto, .device, .app, .faq, .contact { grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4svh, 40px); }
   .app--reverse .app__media { order: 0; }
   .hero__visual { width: min(100%, 560px); padding-bottom: 20px; }
   .hero__photo { height: clamp(200px, 32svh, 360px); }
   .hero__phone { width: clamp(84px, 13svh, 140px); }
   .howto__media { justify-self: start; width: min(100%, 30svh); }
+  .device__media { justify-self: start; width: min(100%, 34svh); }
+  .device__media figcaption { text-align: left; }
   .howto__media figcaption { text-align: left; }
   .app__media--phone { justify-content: flex-start; }
   .app__media--phone .phone { width: min(220px, 30svh); }
@@ -365,21 +371,20 @@ html { scrollbar-color: var(--line-strong) transparent; }
   .tag--share { order: 4; align-self: center; }
   .node--saddler { order: 5; }
   .closing { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .facts span, .checks li, .steps span, .app__copy p, .together__item p { font-size: var(--fs-small); }
+  .facts span, .checks li, .steps span, .app__copy p { font-size: var(--fs-small); }
   .lead { font-size: 1rem; }
   .problem h2 { max-width: none; }
   .hero__note { display: none; }
 
   /* Zwei Spalten werden auf dem Handy zu einer Wischreihe, damit der Abschnitt auf einen Bildschirm passt */
-  .prices, .together {
+  .prices {
     grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px;
     margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 12px;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
   }
-  .prices::-webkit-scrollbar, .together::-webkit-scrollbar { display: none; }
-  .prices > *, .together > * { scroll-snap-align: start; }
-  .together__item { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+  .prices::-webkit-scrollbar { display: none; }
+  .prices > * { scroll-snap-align: start; }
   .price .checks { gap: 6px; }
 
   /* So geht's: Heatmap neben der Bildunterschrift */
@@ -389,6 +394,14 @@ html { scrollbar-color: var(--line-strong) transparent; }
   .mockmap__axis { display: none; }
   .mockmap__scale { grid-column: 2; grid-row: 1; align-self: end; margin-top: 0; }
   .howto .steps li { padding-bottom: 14px; }
+
+  /* Satteldecke: Skizze neben der Bildunterschrift, Fakten kompakter */
+  .device__media { display: grid; grid-template-columns: 46% 1fr; gap: 16px; align-items: center; width: 100%; }
+  .device__media figcaption { margin-top: 0; }
+  .device .facts li { padding-block: 12px; }
+  .price { padding: 20px; }
+  .price__amount { margin-top: 14px; padding-top: 14px; }
+  .price__amount strong { font-size: 1.75rem; }
 
   /* App-Screens nur angeschnitten zeigen */
   .app__media--phone .phone { width: 190px; height: 30svh; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
