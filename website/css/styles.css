@@ -176,6 +176,7 @@ html { scrollbar-color: var(--line-strong) transparent; }
 .problem { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); align-items: center; }
 .problem h2 { max-width: 12em; }
 .problem .lead { margin-top: clamp(16px, 3svh, 24px); }
+.problem__photo { width: 100%; height: clamp(160px, 28svh, 300px); margin-top: clamp(20px, 4svh, 36px); border-radius: var(--radius-lg); object-fit: cover; object-position: 50% 32%; }
 .facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .facts li { padding: clamp(16px, 3svh, 24px) 0; border-bottom: 1px solid var(--line); }
 .facts strong { display: block; color: var(--ink); font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
@@ -374,6 +375,10 @@ html { scrollbar-color: var(--line-strong) transparent; }
   .facts span, .checks li, .steps span, .app__copy p { font-size: var(--fs-small); }
   .lead { font-size: 1rem; }
   .problem h2 { max-width: none; }
+  .problem__photo { height: clamp(100px, 13svh, 160px); margin-top: 16px; }
+  .problem { gap: 16px; }
+  .problem .facts li { padding-block: 10px; }
+  .problem .facts span { margin-top: 2px; }
   .hero__note { display: none; }
 
   /* Zwei Spalten werden auf dem Handy zu einer Wischreihe, damit der Abschnitt auf einen Bildschirm passt */
