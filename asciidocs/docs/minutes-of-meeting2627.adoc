@@ -574,3 +574,123 @@ Patent rennt ja aus, wir könnten uns mit Medilogic zusammenreden und ihnen anbi
 === Satteldecke
 * man kann auch überlegen ob man 2 Streifen macht mit weniger Sensoren, damits weniger kostet
 
+== 2026-12-01
+.Teilnehmer
+[%collapsible]
+====
+|===
+|anwesend | |
+
+|Vorname
+|Nachname
+|Klasse
+
+
+| Hans-Christian
+| Hammer
+| Professor
+
+| Markus
+| Haslinger
+| Professor
+
+| Lena
+| Graßauer
+| 5AHIF
+
+| Katharina
+| Einzenberger
+| 5AHIF
+
+| Almina
+| Silnovic
+| 5AHIF
+|===
+====
+.Ort und Zeit
+[%collapsible]
+====
+[cols=2*]
+|===
+|Ort
+|5AHIF - Raum 120
+
+|Datum
+|Di. 01/12/2026
+
+|Dauer
+| 10:55 - 12:00
+|===
+====
+
+=== Besprochenes
+* Project Award Präsentation
+* Verkaufswebsite
+
+=== Nicht hergezeigt aber geändert
+* Frontend Sattler 
+* Frontend Reiter
+* Drehbuch
+
+=== Project Award Präsentation
+* Folie 2 
+** Überschrift muss die Botschaft besser rüberbringen
+** Vorsorge reinbringen; von der Schmerztherapie zur Vorsorge
+** von der Akutbehandlung zur Vorsorge (Kathis Idee)
+** "wann und wo sie wollen"
+** "langfristige Verläufe"
+** statt "beide" Sattler und Reiter
+** "bei Fragen, Chatmöglichkeit mit Sattler"
+* Folie 3
+** der Ausdruck "zwei Apps" verwirrt ihn, "Warum braucht man 2 App"
+** "Eine Sensormatteldecke, Zwei Zugänge"
+** "App" in der Darstellung weglassen
+* Folie 4: wir kommen mit den Schritten ja nicht zum Sattel, sondern zum Termin
+* Folie 5
+** vor Folie 4 rein vlt besser
+* Rest hat ihm gepasst
+
+=== Verkaufswebsite
+* alles vermeiden was kompliziert ist und Fragen auslöst
+* "beide haben dieselebe Datenbasis" statt "sehen dieselben Daten"
+* "ersetzen" sollen ma gar nicht reinschreiben, weil "ersetzen nicht" löst das Gefühl von "ersetzt schon" aus
+* Er sagt unser Reiter-Modell ist zu kompliziert
+** er sagt Menschen investieren lieber jetzt viel um später zu sparen
+** Reiter sollen für Major-Updates zahlen; Minor Updates bekommen sie gratis, damit wir uns nicht selbst ins Knie schießen
+*** bekommen ja auch Support von uns dann lebenslang
+
+=== Going-Market
+* Project ist gerade abhängig davon ob wir einen Prototypen bekommen oder nicht
+* wir brauchen jemanden der investiert und der sich mit dem Vertrieb auskennt
+* wir müssen jemanden finden der uns den Prototypen baut 
+* Hammer würde uns Investoren suchen?!
+* "Des Projekt steht und fällt mit der Hardware"
+
+=== Thema Elektroniker und Zukunft
+* Die müssen wir abhängen
+* Mit Sophie darüber reden und schauen dass wir jemanden Vernünftigen finden
+* Sophie fragen obs ins Unternehmen einsteigen will, vlt auch Haslinger oder Hammer mit ihr reden
+** "Wos mechst du liebe Sophie? Wie könnt des weitergehen"
+** Hammer würde Sophie 1/3 geben, der Investor bekommt dann auch noch Anteile etc.
+* Silicon Valley san wir in da Situation 1:10 -> 1 Projekt hat Erfolg, 9 nicht
+** Er will uns unsere Träume nicht nehmen, aber das ist die Realität
+
+=== KI
+* KI beim Messen reinbringen
+** Wir haben das gemessen, den Sattel so abgeändert und jetzt is es so => KI macht prediction
+* Wir müssen nichts implementieren, sondern unsere Vision für zukünftige KI-Integration aufschreiben, dass genug Daten hat um Probleme proaktiv zu erkennen
+* Small-Horse-Model
+* Gang-Analyse vom Pferd
+
+=== Vereinbarungen und Entscheidungen
+[%autowidth]
+|===
+|wer |macht was |bis wann
+
+|Lena Graßauer
+a| 
+| 22.12.2026 
+
+
+
+|===
